@@ -86,3 +86,36 @@ and the rule that a hard-mode category appears only at the reveal.
 ## Not in this phase
 
 Difficulty tiers — an explicit non-goal. Hard mode changes the hint only.
+
+## Implementation notes
+
+- **The hint has three states, not the two the plan describes.** "No round yet"
+  and "hidden by hard mode" must not look alike: the second is a fact about the
+  game, the first is the absence of one. `data-state` is `shown | hidden | none`,
+  and `none` is styled quieter than either mode's real state. The plan's "the
+  player always knows which mode they are in rather than inferring it from an
+  absence" is exactly the argument for the third state.
+- **`hintCategory` returns null for two different reasons** — hidden by hard mode,
+  or no word at all — so `paintHint` distinguishes them by looking at
+  `current.word` itself. Phase 08 should call `hintCategory` for what to announce
+  and not for which wording to use.
+- **The toggle gets an `aria-label` as well as `aria-pressed`.** "Hard mode" plus
+  `aria-pressed="true"` is correct ARIA, but the `title` warning that switching
+  costs the current word is not reliably announced, so the label carries it:
+  "Hard mode, on. Starts a new word."
+- **`writeKey` returns a boolean** rather than swallowing the result, so a caller
+  that ever needs to know can ask. `readKey` returns null on failure as specified.
+- **Mode is read at module scope**, which makes it testable only by re-importing
+  with a fresh query string. `test/mode.test.mjs` uses a counter for that —
+  `test.name` is the *function's* name and identical in every test, so keying the
+  cache-buster on it silently returned a cached instance and one test passed for
+  the wrong reason.
+- **A `game` guard on the toggle.** `toggleMode()` starts a new round only when a
+  game exists, so the control works on a checkout with no word library.
+- **Removed Phase 01's `_ _ _ _ _` placeholder from `#word-tiles`.** It was meant
+  to be replaced in Phase 05 and was still in the file; `buildTiles` clears the
+  container anyway, so it only ever showed before a round existed, where it was
+  misleading.
+- **`leakedDuringPlay` in a browser probe was a false alarm** caused by filtering
+  on a field the probe never set, so every entry passed. When a probe reports a
+  leak, check the probe before the code.

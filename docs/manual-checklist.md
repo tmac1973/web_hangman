@@ -129,3 +129,24 @@ run these after `npm run data`.
       motion it does not move at all.
 - [ ] A screen reader reads the region as "Letter keys" and each key as
       "letter Q", not a bare "Q".
+
+## Modes (Phase 07)
+
+- [ ] Normal mode: the chip reads `Category · <name>` from the first paint of a
+      round, with a solid border.
+- [ ] Hard mode: the chip reads `Category hidden` with a dashed border for the
+      whole round, and the category appears only in the reveal line at the end.
+- [ ] **Play a full round in hard mode and confirm the category never appears
+      early** — not in the chip, not in the reveal line, not in the page title.
+- [ ] Toggling mid-round starts a new word with no stale letters, gallows parts or
+      key states on screen.
+- [ ] Reload and confirm the mode comes back before the first guess is possible.
+- [ ] The toggle shows a pressed state and its accessible name says whether hard
+      mode is on.
+- [ ] With `localStorage` blocked (Safari private browsing, or a disabled
+      third-party store), the page loads and plays in normal mode with no console
+      error. Verified programmatically; confirm in a real private window.
+- [ ] The mode is perceivable without colour: chip text **and** border style both
+      change.
+- [ ] Tab order is skip link → mode toggle → the 26 keys, and Play again appears
+      between the toggle and the keys only at the end of a round.

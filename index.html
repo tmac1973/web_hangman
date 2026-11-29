@@ -19,7 +19,11 @@
   <h1 id="app-title" class="display">Hangman</h1>
   <div class="masthead__aside">
     <div id="header-controls" class="controls">
-      <!-- Filled by Phase 07 (mode toggle) and Phase 09 (mute toggle). -->
+      <!-- aria-pressed carries the mode, so the state is announced as well as
+           shown. The title warns that switching costs the current word. -->
+      <button id="mode-toggle" class="btn btn--toggle" type="button"
+              aria-pressed="false" title="Starts a new word">Hard mode</button>
+      <!-- Phase 09 adds the mute toggle. -->
     </div>
     <div id="pips" class="pips" aria-hidden="true">
       <!-- Filled by Phase 10: six strike pips. -->
@@ -81,8 +85,7 @@
     <h2 id="word-label" class="label">The word</h2>
     <p id="category-hint" class="hint">Category —</p>
     <div id="word-tiles" class="tiles" aria-hidden="true">
-      <!-- Filled by Phase 05: one tile per character. -->
-      <span class="placeholder">_ _ _ _ _</span>
+      <!-- Filled by src/render/word.js: one tile per character. -->
     </div>
     <p id="word-meta" class="meta"></p>
     <button id="play-again" class="btn btn--primary" hidden>Play again</button>

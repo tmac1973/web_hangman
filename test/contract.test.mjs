@@ -128,6 +128,18 @@ test('reduced motion zeroes both duration and delay', () => {
   assert.match(block, /animation-duration:[\s\S]*!important/);
 });
 
+test('the mode toggle exists and states its own effect', () => {
+  const button = html.match(/<button id="mode-toggle"[^>]*>/)?.[0];
+  assert.ok(button, 'no #mode-toggle button');
+  assert.match(button, /aria-pressed="false"/);
+  assert.match(button, /title="Starts a new word"/);
+  assert.match(button, /type="button"/);
+});
+
+test('the hint element carries the id the renderer writes', () => {
+  assert.match(html, /<p id="category-hint"/);
+});
+
 test('every token used is declared', () => {
   const declared = new Set(
     [...css.matchAll(/(--[a-z0-9-]+)\s*:/g)].map((m) => m[1])
