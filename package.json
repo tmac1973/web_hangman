@@ -6,6 +6,7 @@
   "private": true,
   "scripts": {
     "serve": "python3 -m http.server",
-    "test": "node --test test/*.test.mjs"
+    "test": "node --test test/*.test.mjs",
+    "lint": "node scripts/lint.mjs"
   }
 }
