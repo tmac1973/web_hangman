@@ -100,8 +100,12 @@ Deliberately excluded, so they cannot creep in:
   rebuilt per guess.
 - **Accessibility is a constraint on the design, not an addition to it.** Full
   keyboard play, visible focus, ARIA live announcements of every state change,
-  `prefers-reduced-motion` and high-contrast support, and hit targets of at
-  least 44px.
+  `prefers-reduced-motion` and high-contrast support, and hit targets that clear
+  the WCAG 2.5.8 AA minimum of 24px at every viewport and reach 44px from about
+  540px up. The original 44px-at-every-width target is geometrically impossible:
+  ten keys is the widest QWERTY row, and 10 × 44px plus nine gaps needs 476px
+  against a 328px content box at 360px. Keys are therefore fluid — see
+  `phase-06-onscreen-keyboard.md`.
 - **Local persistence only**, through `localStorage`; it must degrade to a
   working game when storage is blocked.
 
@@ -153,7 +157,7 @@ Deliberately excluded, so they cannot creep in:
 | 14 | How are the words produced? | Scripted seed from a public frequency list + automated vetting + manual trim. |
 | 15 | End of round? | Reveal word + category + one-line gloss, then a Play again button. |
 | 16 | Where do definitions come from? | One curated 4–9 word gloss per word, authored alongside the word list. |
-| 17 | Accessibility / localisation? | Strong a11y (keyboard, ARIA live, reduced motion, high contrast, 44px); English only. |
+| 17 | Accessibility / localisation? | Strong a11y (keyboard, ARIA live, reduced motion, high contrast); English only. Hit targets revised during Phase 06 from "44px" to fluid — 24px AA floor at 360px, 52px on desktop — because ten 44px keys cannot fit a 360px viewport. |
 | 18 | Explicit non-goals? | Accounts, backend, leaderboards, multiplayer, share cards, custom lists, translations, PWA. |
 
 ### Decisions made while planning the phases

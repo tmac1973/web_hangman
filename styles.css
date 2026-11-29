@@ -554,9 +554,9 @@ body {
 }
 
 /* Shrink the gaps before the keys, which is what lets the fluid --key-now stay
-   as large as the row allows. --key-min (44px) is only reachable at 544px and
-   above; below that the row is the constraint and keys land at 28-34px, still
-   over the 24px WCAG 2.5.8 AA floor. See the phase file's hit-target note. */
+   as large as the row allows. --key-min is not the key floor — ten 44px keys plus
+   nine gaps need 476px, more than any supported narrow viewport has — it only
+   sizes the header's .controls row. Measured: 29.2px at 360px, 52px at 1440px. */
 @media (max-width: 899px) {
   :root {
     --key-gap: var(--s-1);

@@ -124,8 +124,10 @@ Ratios are measured against `--paper` in each scheme and all clear WCAG 2.2 AA
    c. `@media (prefers-color-scheme: dark)` redefining only the seven colour
       tokens.
    d. The grid for the five regions, `min-height: 100dvh`, `overflow: hidden` on
-      the frame, and a `@media (max-width: 899px)` single-column fallback that
-      keeps the keyboard at `--key-min`.
+      the frame, and a `@media (max-width: 899px)` single-column fallback.
+      *(Corrected in Phase 06: this said "keeps the keyboard at `--key-min`",
+      which ten keys make impossible below ~540px. The query now only tightens
+      `--key-gap`; key size is fluid.)*
    e. The type scale, with `.visually-hidden` for `#live`.
 4. Temporarily outline every region with `1px solid var(--rule)` and confirm no
    region overflows at the five canonical viewports: **360×740, 700×900,

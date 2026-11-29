@@ -34,8 +34,10 @@ targets that satisfy the accessibility criteria.
   when `event.repeat` is set, and never while `event.target` is a button or
   input that needs the key. Enter and Space are left to the focused button's
   native activation so a key is never double-triggered.
-- **`--key-min` (44px) is a floor at every viewport**; the grid gap shrinks before
-  the keys do.
+- **Key size is fluid, not a fixed 44px.** `clamp(24px, (100% - 9 * --key-gap) /
+  10, --key-size)`. The original "44px at every viewport" is impossible — see the
+  hit-target note below. `--key-min` remains the header control height, not a key
+  floor.
 
 ## Tasks
 
@@ -105,9 +107,11 @@ their own phases.
   The two requirements cannot both hold. Keys are now fluid,
   `clamp(24px, (100% - 9 * --key-gap) / 10, --key-size)`, giving 29px at 360px,
   34px at 480px and the full 52px from 600px up. 29px clears the WCAG 2.5.8 AA
-  floor of 24px but not the 2.5.5 AAA floor of 44px that `--key-min` encodes;
-  `--key-min` is therefore no longer referenced, and the overview's "44px minimum"
-  claim needs qualifying. **This is a decision for the user, not a detail.**
+  floor of 24px but not the 2.5.5 AAA floor of 44px. **Decided with the user:
+  accept the fluid sizing and amend the overview**, which is done — the overview
+  now states the AA floor and the ~540px point at which 44px becomes reachable.
+  `--key-min` is still referenced, by `.controls` for the header row's height; it
+  was never a key floor in the shipped CSS.
 - **A percentage inside a custom property resolves where it is used, not where it
   is declared.** `--key-now: calc((100% - …) / 10)` on `.keyboard`, consumed by
   `.key`, resolved `100%` against the key's containing block — and a flex row

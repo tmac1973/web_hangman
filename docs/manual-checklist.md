@@ -121,8 +121,9 @@ run these after `npm run data`.
       diagonal strike as the only marker. Check it against both `--panel` and in
       dark mode.
 - [ ] Hit targets: keys are square at every width and never below 24px. At 360px
-      they are ~29px, **not** the 44px the overview asks for — ten 44px keys need
-      476px. See the hit-target note in the phase file.
+      they are ~29px and on desktop 52px; 44px is reached at about 540px. Ten
+      44px keys would need 476px, so this is the agreed compromise — see the
+      hit-target note in the phase file.
 - [ ] At 360px there is no horizontal scroll from the keyboard.
 - [ ] The press flash moves the key down about 2px for a moment; under reduced
       motion it does not move at all.
