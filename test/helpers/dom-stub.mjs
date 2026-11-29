@@ -6,6 +6,15 @@
 // document.getElementById. In an ES module the imports run in declaration order,
 // so listing it first is what makes it work.
 
+class Text {
+  constructor(value) {
+    this.tagName = '#TEXT';
+    this._text = String(value);
+    this.parentNode = null;
+  }
+  get textContent() { return this._text; }
+}
+
 class El {
   constructor(tag) {
     this.tagName = tag.toUpperCase();
@@ -20,13 +29,22 @@ class El {
   getAttribute(k) { return this.attrs.has(k) ? this.attrs.get(k) : null; }
   set textContent(v) { this._text = String(v); this.children = []; }
   get textContent() { return this._text || this.children.map((c) => c.textContent).join(''); }
+  // A real append() accepts strings and turns them into text nodes; the renderers
+  // rely on that for the spaces between stats, so the stub must too.
+  _adopt(el) {
+    if (typeof el === 'string') {
+      const text = new Text(el);
+      text.parentNode = this;
+      return text;
+    }
+    el.parentNode = this;
+    return el;
+  }
   append(...els) {
-    for (const el of els) el.parentNode = this;
-    this.children.push(...els);
+    this.children.push(...els.map((el) => this._adopt(el)));
   }
   replaceChildren(...els) {
-    for (const el of els) el.parentNode = this;
-    this.children = els;
+    this.children = els.map((el) => this._adopt(el));
   }
   addEventListener(type, fn) {
     (this.listeners ||= new Map()).set(type, fn);
@@ -63,8 +81,9 @@ class El {
     const out = [];
     const walk = (el) => {
       for (const c of el.children) {
-        if (!cls || c.className.split(' ').includes(cls)) out.push(c);
-        walk(c);
+        // Text nodes have no className.
+        if (!cls || c.className?.split(' ').includes(cls)) out.push(c);
+        if (c.children) walk(c);
       }
     };
     walk(this);
@@ -84,10 +103,14 @@ for (const id of [
   'play-again',
   'statusbar',
   'pips',
+  'chip-popover',
   'live',
 ]) {
   byId.set(id, new El('div'));
 }
+
+byId.get('chip-popover').hidden = true;
+byId.get('pips').setAttribute('aria-hidden', 'true');
 
 byId.get('word-tiles').setAttribute('aria-hidden', 'true');
 byId.get('live').setAttribute('aria-live', 'polite');
@@ -112,5 +135,9 @@ globalThis.getComputedStyle = () => ({
 });
 
 globalThis.window = new El('window');
+
+// No localStorage here on purpose: the state modules read it lazily, and tests
+// that care about storage install their own. A functional default in the stub
+// would silently change what the mode and sound tests assert.
 
 export { El };

@@ -223,6 +223,18 @@ body {
     overflow: auto;
   }
 
+  /* The masthead holds the title, two controls and six pips, which together need
+     more than a 328px content box. It wrapped nowhere before Phase 10 because
+     #pips was an empty element. */
+  .masthead {
+    flex-wrap: wrap;
+    row-gap: var(--s-3);
+  }
+
+  .masthead__aside {
+    gap: var(--s-3);
+  }
+
   .stage {
     grid-template-columns: 1fr;
     grid-template-areas:
@@ -251,11 +263,6 @@ body {
   font-weight: 600;
   letter-spacing: 0.06em;
   text-transform: uppercase;
-  color: var(--ink-soft);
-}
-
-.placeholder {
-  font-size: var(--fs-label);
   color: var(--ink-soft);
 }
 
@@ -588,6 +595,9 @@ body[data-mode="hard"] .hint[data-state="hidden"] {
 
 .btn {
   justify-self: start;
+  /* "Hard mode" wrapped to two lines inside the masthead, which on a phone costs
+     more vertical space than the row is worth. */
+  white-space: nowrap;
   padding: var(--s-3) var(--s-5);
   font-weight: 600;
   border: var(--hair) solid var(--rule);
@@ -712,14 +722,129 @@ body[data-mode="hard"] .hint[data-state="hidden"] {
   }
 }
 
+/* ------------------------------------------------------------------- stats */
+
 .pips {
   display: flex;
   gap: var(--s-1);
   min-height: var(--s-3);
 }
 
+/* A pip is one guess still available, so it is filled while it is left. The
+   gallows says the same thing with parts; these are the at-a-glance form. */
+.pip {
+  width: var(--s-3);
+  height: var(--s-3);
+  border: var(--hair) solid var(--ink-soft);
+  border-radius: var(--pill);
+}
+
+.pip[data-left="true"] {
+  background: var(--ink-soft);
+}
+
 .stats {
   font-size: var(--fs-label);
+  color: var(--ink-soft);
+}
+
+.stats__line {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--s-1) var(--s-4);
+  align-items: baseline;
+}
+
+.stat {
+  display: inline-flex;
+  gap: var(--s-1);
+  align-items: baseline;
+}
+
+/* The value is the number a player glances for, so it is --ink; the label is
+   scaffolding and stays --ink-soft. Both clear 4.5:1 on --paper. */
+.stat__value {
+  font-weight: 600;
+  color: var(--ink);
+  font-variant-numeric: tabular-nums;
+}
+
+.chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--s-2);
+  margin-top: var(--s-3);
+}
+
+.chip {
+  padding: var(--s-1) var(--s-3);
+  font-size: var(--fs-label);
+  font-family: var(--font-mono);
+  background: none;
+  border: var(--hair) solid var(--rule);
+  border-radius: var(--pill);
+  cursor: pointer;
+}
+
+/* Outcome is carried by the border and a leading mark, not by colour alone: the
+   chip's accessible name says won or lost as well. */
+.chip--won {
+  border-color: var(--accent);
+  color: var(--accent);
+}
+
+.chip--lost {
+  border-color: var(--danger);
+  color: var(--danger);
+}
+
+.chip::before {
+  margin-right: var(--s-1);
+}
+
+.chip--won::before {
+  content: '\2713';
+}
+
+.chip--lost::before {
+  content: '\2717';
+}
+
+.chip:focus-visible {
+  outline: var(--focus-w) solid var(--accent);
+  outline-offset: var(--focus-w);
+}
+
+.btn--quiet {
+  margin-top: var(--s-3);
+  padding: var(--s-1) var(--s-3);
+  font-size: var(--fs-label);
+  color: var(--ink-soft);
+  background: none;
+  border-color: var(--rule);
+  justify-self: start;
+}
+
+.btn--quiet:disabled {
+  cursor: default;
+}
+
+/* The armed state is the only time this button looks like an action, so it cannot
+   be confirmed by accident. */
+.btn--reset[data-confirming="true"] {
+  color: var(--panel);
+  background: var(--danger);
+  border-color: var(--danger);
+}
+
+.popover__head {
+  font-weight: 600;
+  color: var(--ink);
+  font-family: var(--font-mono);
+}
+
+.popover__gloss {
+  margin-top: var(--s-1);
   color: var(--ink-soft);
 }
 
