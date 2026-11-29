@@ -59,12 +59,26 @@ test('body starts in the loading phase', () => {
   assert.match(html, /<body[^>]*data-phase="loading"/);
 });
 
-test('the overlays that start empty are hidden, so they cannot cover the page', () => {
-  for (const id of ['skeleton', 'error-panel', 'chip-popover']) {
+test('the overlays cannot cover the page once they are done with', () => {
+  for (const id of ['error-panel', 'chip-popover']) {
     const tag = html.match(new RegExp(`<div id="${id}"[^>]*>`))?.[0];
     assert.ok(tag, `#${id} missing`);
     assert.match(tag, /\shidden/, `#${id} must start hidden`);
   }
+
+  // The skeleton is the exception, and deliberately so: it must be visible on the
+  // first paint, before any module has run to un-hide it. What matters is that
+  // something takes it away — body[data-phase] is set inline in the head, so it is
+  // never left covering the page.
+  const skeleton = html.match(/<div id="skeleton"[^>]*>/)?.[0];
+  assert.ok(skeleton, '#skeleton missing');
+  assert.doesNotMatch(skeleton, /\shidden/, 'the skeleton must show before JS runs');
+  // Whitespace-flexible: this asserts the rule exists, not how it is formatted.
+  assert.match(
+    css,
+    /body:not\(\[data-phase="loading"\]\)\s+\.skeleton\s*\{[^}]*display:\s*none/
+  );
+  assert.match(html, /<body[^>]*data-phase="loading"/);
 });
 
 test('references are relative, so the site works under the Pages prefix', () => {

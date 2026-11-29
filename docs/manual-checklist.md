@@ -225,3 +225,33 @@ run these after `npm run data`.
       the sixth miss — and are not announced separately.
 - [ ] The masthead wraps rather than overflowing at 360px, and "Hard mode" stays on
       one line.
+
+## Polish (Phase 11)
+
+The timings are in `docs/motion.md`. Nothing here is measurable without watching it
+move, so this section is deliberately human.
+
+- [ ] **A miss reads as one event**: the part draws and the pip empties a beat later,
+      with no stutter. Ten misses in a row should not feel like ten separate
+      announcements.
+- [ ] **A win**: the last letter lands, a short hold, the word panel settles once,
+      then the reveal line. Noticeable once, not annoying by the tenth round.
+- [ ] **A loss**: the sixth part draws, a hold, the figure drops and rebounds once
+      while still swaying, the hidden letters appear, then the reveal line. The drop
+      must not stop the sway — they run together.
+- [ ] The win and lose cues fire **immediately** with the guess, not on the hold.
+- [ ] **Load on a slow connection or with the network throttled**: a skeleton showing
+      the gallows frame, a row of tile baselines and the keyboard, then the real
+      board. It must be gone before any key is pressable.
+- [ ] **Break the data module** (delete `src/data/index.js`, or block it in devtools):
+      "Something went wrong" with a Retry button. Restore the file and press Retry —
+      the game must become playable **without a reload**.
+- [ ] With **reduced motion**, every state change is instant and the win and loss are
+      still legible — the settle and the drop must not leave anything displaced.
+- [ ] At all five widths (360×740, 700×900, 900×800, 1100×900, 1440×900) the board
+      looks composed: nothing crowds, the keyboard stays aligned with the word, and
+      the header controls are level with each other.
+- [ ] The stats numbers do not jitter as they change (tabular figures).
+- [ ] A gloss of eight or nine words wraps to balanced lines rather than one long ragged
+      row.
+- [ ] The game is guessable within two seconds of load on a local server.

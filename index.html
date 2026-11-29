@@ -64,6 +64,10 @@
 
       <path id="gallows-rope" class="gallows-rope" pathLength="1" d="M176 24V50" />
 
+      <!-- Two nested groups because CSS replaces rather than composes a property
+           across two animations: the lose flourish animates translateY here while
+           the idle sway rotates the figure inside it. See docs/motion.md. -->
+      <g id="figure-drop" class="figure-drop">
       <g id="figure" class="figure">
         <g id="part-head" data-part="head">
           <circle class="eye" cx="170" cy="66" r="2" />
@@ -89,6 +93,7 @@
           <path pathLength="1" d="M176 150 190 172" />
           <path pathLength="1" class="second" d="M190 172 198 198" />
         </g>
+      </g>
       </g>
     </svg>
   </section>
@@ -121,14 +126,31 @@
   </div>
 </footer>
 
-<!-- Created empty and hidden here; Phase 11 fills it and reveals it while
-     body[data-phase="loading"]. -->
-<div id="skeleton" class="skeleton" aria-hidden="true" hidden>
-  <!-- Filled by Phase 11: the loading frame shown until the first round starts. -->
+<!-- The frame shown until the first round starts. Static markup, not built by JS,
+     so it is correct on the first paint before any module has run. The tile count is
+     set once MEDIAN_LENGTH is known. -->
+<div id="skeleton" class="skeleton" aria-hidden="true">
+  <div class="skeleton__board">
+    <div class="skeleton__gallows">
+      <span class="skeleton__bar is-post"></span>
+      <span class="skeleton__bar is-beam"></span>
+      <span class="skeleton__bar is-brace"></span>
+    </div>
+    <div class="skeleton__side">
+      <div class="skeleton__tiles"><span></span><span></span><span></span><span></span><span></span></div>
+      <div class="skeleton__keys">
+        <div class="skeleton__keyrow"></div>
+        <div class="skeleton__keyrow"></div>
+        <div class="skeleton__keyrow"></div>
+      </div>
+    </div>
+  </div>
 </div>
 
 <div id="error-panel" class="error" hidden>
-  <!-- Filled by Phase 11: explanation plus a Retry button. -->
+  <h2 class="error__title">Something went wrong</h2>
+  <p id="error-detail" class="error__detail"></p>
+  <button id="error-retry" class="btn btn--primary" type="button">Retry</button>
 </div>
 
 <div id="chip-popover" class="popover" role="tooltip" hidden></div>

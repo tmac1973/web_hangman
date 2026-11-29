@@ -101,9 +101,15 @@ test('no element is dimmed with a fractional opacity', () => {
   // Opacity composites the text with whatever is behind it, so it silently
   // reduces contrast: --ink-soft at 0.55 over --paper measures 2.93:1, under the
   // 4.5:1 the same colour at full strength passes. De-emphasis must come from a
-  // token, not from transparency. 0 and 1 are fine — those are hidden and shown.
+  // token, not from transparency.
+  //
+  // Only a fractional *declaration* counts. A transition naming opacity is not
+  // dimming anything, and exempting any block that merely contains the word
+  // "transition" let a real violation through.
   const offenders = [...css.matchAll(/([^{}]*)\{([^}]*)\}/g)]
-    .filter(([, , body]) => /opacity:\s*0?\.\d+/.test(body) && !/transition/.test(body))
+    .filter(([, , body]) =>
+      [...body.matchAll(/(?:^|[;{])\s*opacity:\s*([^;]+)/g)]
+        .some(([, value]) => /^0?\.\d/.test(value.trim())))
     .map(([, sel]) => sel.trim());
   assert.deepEqual(offenders, [], `fractional opacity on: ${offenders.join(' | ')}`);
 });

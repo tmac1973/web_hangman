@@ -116,3 +116,55 @@ Holds are delays, not durations, and are excluded from the duration rule below.
 
 Deployment (Phase 12) and any new feature. If something here seems worth a
 feature, it is out of scope.
+
+## Implementation notes
+
+- **Two animations cannot share a property on one element.** The plan asked for the
+  lose flourish "layered on top of" Phase 04's idle sway. CSS replaces rather than
+  composes a property across two animations, so a `translateY` flourish on `.figure`
+  would have cancelled the `rotate` sway outright. The figure is now nested:
+  `#figure-drop` translates, `.figure` inside it rotates, and the two compose
+  through the transform hierarchy. Same behaviour, two elements.
+- **The cue is not delayed.** The plan put `win` on the hold beat. Audio 240ms after
+  the action reads as lag, and lag is the one thing audio cannot afford — so the cue
+  fires on the event and the hold belongs to the eye alone.
+- **The skeleton is static markup, not built by JS.** Phase 01's contract said
+  "created empty here", which cannot work: a skeleton assembled after the module
+  graph loads is by definition too late to be a loading state. It is now in
+  `index.html`, revealed by `body[data-phase="loading"]`, which is set inline in the
+  head — so it is correct on the first paint. JS only sets the tile count, from
+  `MEDIAN_LENGTH`.
+- **`#skeleton` is deliberately not `hidden`.** The contract test asserted every
+  overlay starts hidden; that premise is wrong for the one overlay that must show
+  before any script runs. The test now checks the mechanism that removes it instead.
+- **`window.__hangman` was null on a playable page.** Phase 03 set it at module
+  scope from `game`; making the load unawaited left `game` null when that line ran.
+  It is now assigned inside `loadLibrary()`. Same class of bug as `__hangman.start`
+  returning the *old* round because `startRound()` was not awaited — both are
+  consequences of the load becoming asynchronous, which is why both live in this
+  phase.
+- **A failed import and an empty library are different conditions.** The empty case
+  is a checkout where `data/words/` is still being authored, so it warns and leaves
+  the page inspectable; only an unreachable module shows the error panel. They must
+  not share a message, because Retry cannot fix an unbuilt library.
+- **No cache-buster on the data import.** An earlier draft appended
+  `?attempt=N` so Retry would re-fetch. That makes the page depend on the network
+  and breaks it offline, where a reload is the whole recovery story. The module is
+  already in the registry after the first attempt, so Retry costs nothing.
+- **The skeleton keyboard is three elements, not 26.** A `repeating-linear-gradient`
+  draws the squares. It needs an explicit width: a grid item under
+  `justify-items: center` has no intrinsic width, and the gradient then paints
+  nothing at all — which is exactly what happened on the first screenshot.
+- **`--rule` for the skeleton, not `opacity: 0.2`.** The plan said "20% opacity",
+  which is the fractional-opacity contrast trap Phase 08 already got caught by. A
+  real token is quieter and honest about it.
+- **`.btn` needed `white-space: nowrap`** (Phase 10) and `.error .btn`
+  `justify-self: center` — `justify-self: start` is right under the word panel and
+  reads as misaligned in a centred panel.
+
+## Deviations from the plan
+
+The sway and the flourish are on two nested elements rather than one. The cues are
+undelayed. The skeleton is static markup rather than JS-built and is not
+`hidden`. `data-phase` is still the only end-state hook, and no transitional
+animation exceeds 420ms.
