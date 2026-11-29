@@ -100,3 +100,47 @@ hub every renderer joins, and the Play again lifecycle.
 
 Category hint visibility per mode (Phase 07), announcements (Phase 08), stats
 (Phase 10), and the `error` value of `data-phase` (Phase 11; `loading` is Phase 01's).
+
+## Implementation notes
+
+- **One handler, not one per renderer.** The plan described registering the four
+  word functions plus `gallows.setStrikes` separately. They all read the same
+  display model on the same event, so `main.js` registers a single `'board'`
+  handler that calls them in order. `subscribe(fn, name)` takes a name so a
+  handler that throws is identified by label rather than by an id number.
+- **`emit` must not let one renderer break the board.** A handler that throws is
+  reported and the chain continues — a half-painted board is worse than an error.
+  Asserted in `test/subscribe.test.mjs`.
+- **A tile is a box plus a `.glyph` child.** Putting the letter directly on the
+  tile means hiding it hides the baseline too. The child animates opacity and
+  transform; the tile's rule is always there.
+- **`data-length="12"` became a `--n` custom property.** The plan's per-length
+  letter-spacing rule would need a rule per length and still wouldn't guarantee a
+  fit. `--tile-size: min(var(--tile-w), calc((100% - gaps) / var(--n)))` fits any
+  length, verified at 12 letters and 360px: one row, no overflow, no overlap.
+  `data-length` is still set, for styling.
+- **`resetWord` sets `renderedWord = undefined`, not `null`.** `buildTiles`
+  compares against `renderedWord` to decide whether to rebuild; a round with no
+  word compares equal to `null` and would skip the clearing, leaving the previous
+  word's tiles on screen.
+- **Renderers subscribe even when there is no library.** Wiring them inside the
+  `TOTAL_WORDS > 0` branch left the page completely inert on a checkout where the
+  library is still being authored — nothing to verify, and the browser check could
+  not run at all. The handler returns early when `current` is null.
+- **`window.__hangman.guess` now goes through `submitGuess`.** Phase 03 exposed
+  the raw game; with the hub in place a console guess must emit like any other
+  guess or the board stops repainting.
+- **Reduced motion needs no per-component override.** Phase 01's global block
+  zeroes duration *and* delay, which is what matters here — the reveal line's
+  240ms delay would otherwise still stagger under reduced motion. A test asserts
+  both properties are cleared, but the automation browser cannot report
+  `prefers-reduced-motion: reduce`, so it stays a manual check.
+- **A duplicate-selector test earned its place.** Phase 01's pieces section and
+  this phase's word section both declared `.tiles` and `.meta`; the later,
+  simpler rule silently won and dropped the flex layout. The test flags a
+  selector that redeclares a property an earlier rule already set, which is the
+  case that actually loses information.
+- **`test/helpers/dom-stub.mjs` is a ~60-line DOM.** Enough for the renderers, no
+  dependencies. It must be imported before anything in `src/render/`, because they
+  call `document.getElementById` at module scope and ES imports run in
+  declaration order.

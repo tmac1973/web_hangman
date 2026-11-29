@@ -79,3 +79,25 @@ is `null` until the library is generated.
       sways.
 - [ ] In dark mode every stroke stays visible against `--paper`.
 - [ ] A screen reader announces "Hangman — n of 6 body parts drawn".
+
+## Word display (Phase 05)
+
+Until the library exists there is no round to play, so drive the board from the
+console with a synthetic model (see `test/word-render.test.mjs` for the shape) or
+run these after `npm run data`.
+
+- [ ] A 3-letter word and a 12-letter word both fit at 360×740 on one row, with no
+      horizontal scroll and no glyph overlapping its neighbour.
+- [ ] A correct letter drops into every matching tile at once, and nothing else on
+      the page moves while it does.
+- [ ] A win leaves the gallows as it was and shows the reveal line.
+- [ ] A loss shows the sixth part, colours the still-hidden letters in `--danger`,
+      and shows the reveal line.
+- [ ] The reveal line appears after the tiles settle, never during play.
+- [ ] Play again clears the tiles, the reveal line and the gallows, and a new word
+      is guessable immediately. (Key states join this check in Phase 06.)
+- [ ] With reduced motion on, letters appear instantly and the reveal line does
+      too. The rule is a global one and is asserted in `test/contract.test.mjs`,
+      but the automation browser cannot report `prefers-reduced-motion: reduce`,
+      so confirm it by hand.
+- [ ] Tiles are not in the tab order and are not read aloud individually.
