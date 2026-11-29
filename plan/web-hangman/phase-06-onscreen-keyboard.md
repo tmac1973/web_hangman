@@ -137,12 +137,16 @@ their own phases.
 - **A miss keeps a `--panel` background.** The plan asked for a `--rule`-tinted
   one; `--ink-soft` on `--rule` computes to 3.6:1, under the 4.5:1 the letter
   needs. The diagonal strike carries the state instead.
-- **`--on-accent` was missing and is fixed here.** `--accent` is a mid-tone
-  (relative luminance 0.26 light, 0.39 dark), so neither `--ink` nor `--paper`
-  clears 4.5:1 against it in both schemes — white on it is 3.1:1 and 2.4:1. A
-  fixed dark `#0e1b15` gives 5.2:1 and 7.2:1. `.btn--primary` had been using
-  `var(--panel)` since Phase 01 and is corrected here; Phase 08's audit owns the
-  full sweep.
+- **`--on-accent` — this note was wrong, and Phase 08 reverted it.** I claimed
+  `.btn--primary`'s `var(--panel)` on `--accent` was 3.08:1 and replaced it with a
+  fixed `#0e1b15`. Both numbers were computed against a **guessed** light accent
+  (`#3f9d68`) rather than the real `#2f6f4f`, which the Phase 01 palette table
+  states. The actual figures: `var(--panel)` is **5.99:1 light and 6.98:1 dark** —
+  already passing — while my "fix" was **2.96:1 in light mode**. It made things
+  worse and shipped that way through Phase 06 and 07. Reverted in Phase 08, with a
+  test that computes the ratio from the tokens so the guess cannot be repeated.
+  The lesson is the one the palette table exists to enforce: read the pinned value,
+  don't infer it.
 - **`--t-fast` is read at runtime** by `flashKey` rather than hardcoded as 120ms,
   so the JS timer and the CSS flash cannot drift.
 - **The browser's HTTP cache served a stale `src/data/index.js`** — the empty

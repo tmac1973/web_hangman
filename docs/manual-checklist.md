@@ -150,3 +150,32 @@ run these after `npm run data`.
       change.
 - [ ] Tab order is skip link → mode toggle → the 26 keys, and Play again appears
       between the toggle and the keys only at the end of a round.
+
+## Accessibility (Phase 08)
+
+- [ ] **Play a whole round with the mouse unplugged**: Tab to a key, Enter or Space
+      to press it, physical letters to fill the board, Tab to Play again, Enter to
+      start over.
+- [ ] **Play a round with a screen reader (NVDA or VoiceOver) and the monitor off.**
+      From the announcements alone you should be able to say the word's length, the
+      category in normal mode, which letters you have tried, and how many guesses
+      remain.
+- [ ] A repeated letter says nothing and costs nothing.
+- [ ] Pressing a key after the round has ended says nothing — it must not read the
+      result again.
+- [ ] The skip link focuses the first usable key while playing, and the keyboard
+      region when every key is disabled at the end of a round.
+- [ ] Announcements are polite: they do not interrupt whatever was being read.
+- [ ] In **forced-colors / High Contrast** mode: a hit key reads as selected, a
+      missed key is struck through and grey, the focus ring is visible, and the
+      gallows figure is drawn in system colours.
+- [ ] At **200% and 400% zoom** at 360px nothing overlaps and the keyboard stays
+      usable.
+- [ ] **Both colour schemes**, checked by eye as well as by the computed audit:
+      labels in `--ink-soft`, the figure strokes, the sixth part in `--danger`, and
+      text on the green fills.
+- [ ] With **reduced motion**, letters and gallows parts appear instantly and
+      nothing sways.
+- [ ] Contrast is asserted numerically in `test/contrast.test.mjs`; if you change a
+      colour token and that test fails, the palette table in the Phase 01 plan needs
+      updating too.

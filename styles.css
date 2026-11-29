@@ -68,6 +68,11 @@ svg {
   --rule: #d9d5cc;
   --accent: #2f6f4f;
   --danger: #b4402f;
+  /* Text that sits on --accent is var(--panel), which flips with the scheme and
+     clears 4.5:1 in both: #ffffff on #2f6f4f is 5.99:1, #1b1d24 on #57b98a is
+     6.98:1. A fixed colour does NOT work here — --accent is dark in the light
+     scheme and bright in the dark one, so no single value serves both.
+     test/contrast.test.mjs asserts this pair. */
 
   /* Spacing. */
   --s-1: 4px;
@@ -107,10 +112,6 @@ svg {
   --key-size: 52px;
   --key-gap: 8px;
   --key-min: 44px;
-  /* Text that sits on --accent. Neither --ink nor --paper works in both schemes:
-     --accent is a mid-tone (relative luminance 0.26 light, 0.39 dark), so white
-     on it is only 3.1:1 and 2.4:1. This is a fixed dark, 5.2:1 and 7.2:1. */
-  --on-accent: #0e1b15;
   --tile-w: 44px;
   --tile-h: 56px;
   --stroke-w: 3px;
@@ -448,17 +449,92 @@ body[data-mode="hard"] .hint[data-state="hidden"] {
   border-color: var(--ink-soft);
 }
 
-/* The "no round yet" state is deliberately quieter than either mode's: it is the
-   absence of a game, not a fact about one. */
+/* The "no round yet" state is quieter than either mode's, by its border alone.
+   Fading the text with opacity would break contrast: --ink-soft at 0.55 over
+   --paper composites to 2.93:1 light and 3.24:1 dark, under the 4.5:1 the text
+   needs. Opacity is not a way to de-emphasise text. */
 .hint[data-state="none"] {
   border-color: var(--rule);
-  opacity: 0.55;
 }
 
 .btn--toggle[aria-pressed="true"] {
-  color: var(--on-accent);
+  color: var(--panel);
   background: var(--accent);
   border-color: var(--accent);
+}
+
+/* Windows High Contrast / forced-colors. The OS owns every colour here, so the
+   custom palette is dropped and the states that were carried by colour have to be
+   carried by the system colours and by marks that survive: a border for a hit, the
+   strike for a miss, and the SVG parts as system colors. */
+@media (forced-colors: active) {
+  .key,
+  .btn,
+  .hint,
+  .tile {
+    border: var(--hair) solid ButtonText;
+  }
+
+  .key[data-state="hit"] {
+    /* Highlight is the only system colour that means "chosen". */
+    background: Highlight;
+    color: HighlightText;
+    border-color: Highlight;
+  }
+
+  .key[data-state="miss"] {
+    color: GrayText;
+    border-color: GrayText;
+    /* The gradient strike is a background image and is dropped by the OS, so the
+       state must not depend on it here. */
+    background-image: none;
+    text-decoration: line-through;
+  }
+
+  .key:focus-visible,
+  .btn:focus-visible,
+  .skip-link:focus-visible {
+    outline: var(--focus-w) solid Highlight;
+  }
+
+  .key:disabled {
+    color: GrayText;
+  }
+
+  #gallows-frame path,
+  .gallows-rope {
+    stroke: CanvasText;
+  }
+
+  .eye {
+    fill: CanvasText;
+  }
+
+  .figure {
+    stroke: CanvasText;
+  }
+
+  /* The sixth part loses its --danger meaning because colour is not ours to use;
+     it is already distinguishable by being the last part drawn. */
+  #gallows[data-strikes="6"] #part-leg-right > path {
+    stroke: CanvasText;
+  }
+
+  .tile[data-revealed="lose"] .glyph,
+  .tile[data-revealed="win"] .glyph {
+    color: CanvasText;
+  }
+
+  .meta,
+  .stats,
+  .hint {
+    color: CanvasText;
+  }
+
+  .skip-link {
+    background: ButtonFace;
+    color: ButtonText;
+  }
 }
 
 .btn {
@@ -472,9 +548,8 @@ body[data-mode="hard"] .hint[data-state="hidden"] {
 }
 
 .btn--primary {
-  /* Was var(--panel): white on --accent is 3.08:1, under the 4.5:1 this text
-     needs at 16px/600. Phase 08's audit owns the full sweep. */
-  color: var(--on-accent);
+  /* --panel on --accent: 5.99:1 light, 6.98:1 dark. See the note in :root. */
+  color: var(--panel);
   background: var(--accent);
   border-color: var(--accent);
 }
@@ -547,7 +622,7 @@ body[data-mode="hard"] .hint[data-state="hidden"] {
 .key[data-state="hit"] {
   background: var(--accent);
   border-color: var(--accent);
-  color: var(--on-accent);
+  color: var(--panel);
 }
 
 .key[data-state="miss"] {

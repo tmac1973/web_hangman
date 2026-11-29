@@ -93,7 +93,10 @@
 
   <section class="panel panel--keyboard" aria-labelledby="keyboard-label">
     <h2 id="keyboard-label" class="label">Guess a letter</h2>
-    <div id="keyboard" class="keyboard" role="group" aria-label="Letter keys">
+    <!-- The region is programmatically focusable, which the skip link needs as a
+         fallback: at the end of a round every key is disabled and cannot take
+         focus. Not in the tab order. -->
+    <div id="keyboard" class="keyboard" role="group" aria-label="Letter keys" tabindex="-1">
       <!-- Filled by src/render/keyboard.js: 26 buttons in QWERTY rows. -->
     </div>
   </section>

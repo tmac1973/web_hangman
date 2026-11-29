@@ -101,3 +101,43 @@ schemes and in forced-colors mode.
 
 Visual motion tuning (Phase 11), and the header pips and stats strip markup
 (Phase 10), whose accessible names are specified here and implemented there.
+
+## Implementation notes
+
+- **The contrast audit found a regression I had introduced in Phase 06.** See that
+  phase's corrected `--on-accent` note. `var(--panel)` was right; my "fix" was
+  2.96:1 in light mode. The palette table in Phase 01 had the correct hex all
+  along and I computed against a guess instead of reading it.
+- **`test/contrast.test.mjs` computes WCAG 2.2 ratios from the tokens** — no
+  dependencies, ~20 lines of luminance maths — so the palette cannot drift out of
+  compliance silently, and a claimed ratio can be checked rather than trusted.
+- **Fractional `opacity` on text is a contrast bug, and I made one.** Phase 07's
+  `.hint[data-state="none"] { opacity: 0.55 }` composites `--ink-soft` with the
+  background: **2.93:1 light, 3.24:1 dark**, though the same colour at full
+  strength passes at 4.99:1. De-emphasis now comes from the border alone, and a
+  test fails on any fractional opacity outside a transition.
+- **Two plural bugs, both found only by running the game.** "1 guesses left", and
+  a suffix rule that turned "letter" into "letteres". `plural(n, one, many)` takes
+  both forms rather than deriving one, and the hit sentence agrees its verb too
+  ("1 letter remains"). A pure function under test never surfaced either; the live
+  round did.
+- **A guess after the round ended re-announced the result.** The status check came
+  before the outcome check, so every keypress after a loss read "Out of guesses"
+  again. `repeat`/`ignored` are now filtered first.
+- **`strikesLeft` is never 0 in the miss sentence** — a sixth miss sets
+  `status = 'lost'`, which the branch above returns for. A test asserts the
+  sentence only ever carries one to five.
+- **The skip link was dead at the end of a round.** `href="#keyboard"` only moves
+  the sequential focus navigation starting point on a div, so focus was set to the
+  first key — which is `disabled` once a round ends, and a disabled element cannot
+  take focus. `#keyboard` is now programmatically focusable (`tabindex="-1"`, out
+  of the tab order) and is the fallback target.
+- **`announce` defers by a task, not a microtask**, because readers coalesce
+  changes within one rendering update and would drop the write.
+- **Sentence counts are digits, not words.** The plan's prose showed "Six letters";
+  a word list would need a name for every length up to the library's longest word.
+- **Landmarks already existed** from Phase 01, so the tree was audited rather than
+  extended. The only semantic changes were the skip-link wiring and the tabindex.
+- **Stale HTTP cache bit twice more** — `index.html` and generated data both served
+  old bytes on a reused port while `curl` showed the new file. When a browser check
+  contradicts the file, change the port before believing either.
