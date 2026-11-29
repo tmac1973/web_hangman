@@ -30,12 +30,50 @@
 <main class="stage">
   <section id="gallows-panel" class="panel panel--gallows" aria-labelledby="gallows-label">
     <h2 id="gallows-label" class="label">Gallows</h2>
-    <!-- Created empty here so the DOM contract is complete; Phase 04 draws the
-         frame and the six #part-* groups inside it. -->
+    <!-- Line-art gallows. The six part group ids are the STRIKE_PARTS strings in
+         src/game/strikes.js, so the art and the logic cannot drift. Every
+         animated path carries pathLength="1" so the draw-in is a dashoffset from
+         1 to 0 with no measured lengths. -->
     <svg id="gallows" class="gallows" viewBox="0 0 240 300" role="img"
          aria-labelledby="gallows-title" data-strikes="0"
          xmlns="http://www.w3.org/2000/svg">
       <title id="gallows-title">Hangman — 0 of 6 body parts drawn</title>
+
+      <g id="gallows-frame" class="gallows-frame">
+        <path pathLength="1" d="M16 288H104" />
+        <path pathLength="1" d="M40 288V24" />
+        <path pathLength="1" d="M40 24H176" />
+        <path pathLength="1" d="M40 52 72 24" />
+      </g>
+
+      <path id="gallows-rope" class="gallows-rope" pathLength="1" d="M176 24V50" />
+
+      <g id="figure" class="figure">
+        <g id="part-head" data-part="head">
+          <circle class="eye" cx="170" cy="66" r="2" />
+          <circle class="eye" cx="182" cy="66" r="2" />
+          <circle pathLength="1" cx="176" cy="68" r="18" />
+        </g>
+        <g id="part-torso" data-part="torso">
+          <path pathLength="1" d="M176 86V150" />
+        </g>
+        <g id="part-arm-left" data-part="arm-left">
+          <path pathLength="1" d="M176 100 158 118" />
+          <path pathLength="1" class="second" d="M158 118 146 140" />
+        </g>
+        <g id="part-arm-right" data-part="arm-right">
+          <path pathLength="1" d="M176 100 194 118" />
+          <path pathLength="1" class="second" d="M194 118 206 140" />
+        </g>
+        <g id="part-leg-left" data-part="leg-left">
+          <path pathLength="1" d="M176 150 162 172" />
+          <path pathLength="1" class="second" d="M162 172 154 198" />
+        </g>
+        <g id="part-leg-right" data-part="leg-right">
+          <path pathLength="1" d="M176 150 190 172" />
+          <path pathLength="1" class="second" d="M190 172 198 198" />
+        </g>
+      </g>
     </svg>
   </section>
 

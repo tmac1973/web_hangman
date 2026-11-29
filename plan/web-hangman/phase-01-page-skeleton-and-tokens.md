@@ -91,6 +91,9 @@ Ratios are measured against `--paper` in each scheme and all clear WCAG 2.2 AA
   `--t-slow`. The one exception is the gallows idle sway, a deliberate 2s looping
   ambient motion (Phase 04).
 - **Component dimensions** `--key-size: 52px` · `--key-gap: 8px` ·
+  (Phase 04 adds a second kind of custom property: `--r1…--r6` on `#gallows`,
+  per-instance reveal switches set by `data-strikes` rather than design tokens.
+  They are declared and consumed entirely inside the gallows rules.)
   `--key-min: 44px` · `--tile-w: 44px` · `--tile-h: 56px` ·
   `--stroke-w: 3px` · `--gallows-w: 240px` · `--gallows-h: 300px`.
 - **Key state colours** idle text `--ink` on `--panel` · hit text `--accent` on a

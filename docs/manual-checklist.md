@@ -63,3 +63,19 @@ is `null` until the library is generated.
       leg-left, leg-right — the order Phase 04 must draw in.
 - [ ] Nothing in `src/game/` touches `document` or `window`
       (`grep -n "document\|window" src/game/*.js` is empty).
+
+## Gallows (Phase 04)
+
+- [ ] Step `data-strikes` 0→6 in devtools: exactly one new part per step, in head
+      → torso → arm-left → arm-right → leg-left → leg-right order, and never a
+      later part before an earlier one.
+- [ ] The draw-in reads as a line being drawn, not a shape fading in.
+- [ ] The sixth part is drawn in `--danger`; no other part is.
+- [ ] The figure sways from four strikes on, and stops on a new round (checkable
+      once Phase 05's Play again exists).
+- [ ] At 360px and 1440px the strokes keep their weight and nothing clips; once at
+      3840×2160.
+- [ ] With `prefers-reduced-motion: reduce` the parts appear instantly and nothing
+      sways.
+- [ ] In dark mode every stroke stays visible against `--paper`.
+- [ ] A screen reader announces "Hangman — n of 6 body parts drawn".
