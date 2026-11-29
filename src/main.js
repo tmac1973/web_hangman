@@ -20,6 +20,15 @@ import {
 import { getMode, toggleMode, subscribe as onModeChange } from './state/mode.js';
 import { paintHint } from './render/hint.js';
 import { sentenceFor, announce } from './render/announce.js';
+import {
+  cueFor,
+  isEnabled as soundEnabled,
+  isPreferred,
+  setEnabled as setSoundEnabled,
+  toggleEnabled as toggleSound,
+  armGestureGate,
+} from './audio/sound.js';
+import * as synth from './audio/synth.js';
 
 document.body.dataset.phase = 'loading';
 
@@ -91,6 +100,14 @@ function wireRenderers() {
   // Registered last on purpose: the sentence describes the board the other
   // handlers have just painted.
   subscribe((event) => announce(sentenceFor(event, getMode())), 'announce');
+
+  // Order does not matter here: every handler runs in the same task, so the cue
+  // lands with the visual change either way.
+  subscribe((event) => {
+    if (!soundEnabled()) return;
+    const cue = cueFor(event);
+    if (cue) synth.play(cue);
+  }, 'sound');
 }
 
 function setPhase(status) {
@@ -154,11 +171,36 @@ modeToggle.addEventListener('click', () => {
   if (changed && game) startRound();
 });
 
+// aria-pressed reflects the stored preference, not whether a sound is currently
+// possible: before the first gesture the preference is on while nothing is audible.
+const soundToggle = document.getElementById('sound-toggle');
+
+function syncSoundButton() {
+  const on = isPreferred();
+  soundToggle.setAttribute('aria-pressed', String(on));
+  soundToggle.title = on ? 'Sound on' : 'Sound off';
+  soundToggle.setAttribute(
+    'aria-label',
+    on ? 'Sound, on. Mute the game cues.' : 'Sound, off. Unmute the game cues.'
+  );
+}
+
+soundToggle.addEventListener('click', () => {
+  toggleSound();
+  syncSoundButton();
+});
+
+// The gate must be registered before the keyboard's own keydown listener: both
+// listen on window, and if the gate runs second the first typed letter unlocks
+// audio only after its cue was already skipped.
+armGestureGate();
+
 // Built whether or not there are words, so the control is inspectable on a
 // checkout where the library is still being authored.
 buildKeyboard(submitGuess);
 attachPhysicalKeyboard(submitGuess);
 syncModeButton(getMode());
+syncSoundButton();
 paintHint(getMode(), null);
 
 // The console stays the interface until the keyboard lands in Phase 06.

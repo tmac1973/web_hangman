@@ -179,3 +179,24 @@ run these after `npm run data`.
 - [ ] Contrast is asserted numerically in `test/contrast.test.mjs`; if you change a
       colour token and that test fails, the palette table in the Phase 01 plan needs
       updating too.
+
+## Sound (Phase 09)
+
+- [ ] **Load the page and touch nothing**: no sound, and no autoplay warning in the
+      console.
+- [ ] The first tap or keystroke produces exactly one cue, with no click at either
+      end of it.
+- [ ] A hit, a miss, a win and a loss are distinguishable by ear within one round,
+      and none is louder than a key press should be.
+- [ ] The letter that ends a round plays the win or lose cue, not a plain hit or
+      miss.
+- [ ] A repeated letter is silent.
+- [ ] Mute, then reload: still muted, and the button shows the crossed speaker.
+      Unmute, reload: still on.
+- [ ] **Play a whole round with sound off and confirm nothing is missed** — every
+      state change must be visible and announced.
+- [ ] Tab reaches the sound button, and Enter or Space toggles it. Its accessible
+      name says whether sound is on.
+- [ ] In a browser that blocks audio, or with the output unplugged, the game plays
+      identically and silently with no console errors.
+- [ ] Sound and reduced motion are independent: turning one off leaves the other.

@@ -84,3 +84,47 @@ a mute toggle that persists, and strict silence until the player interacts.
 
 Music, and any coupling of sound to reduced-motion — they are independent
 settings.
+
+## Implementation notes
+
+- **A suspended context is resumed, not played.** A fresh `AudioContext` can start
+  `suspended`, so the obvious `if (state === 'suspended') return` would swallow the
+  very first cue forever. `play` now calls `resume()` and lets the *next* cue
+  through — at most one cue is lost, and nothing is queued and played late.
+- **Every ramp ends at a true zero.** `setTargetAtTime` approaches its target
+  asymptotically and never arrives, so releasing with it leaves a residual signal
+  that clicks when the oscillator stops. The envelope attacks, sustains, then
+  `linearRampToValueAtTime(0, …)`.
+- **`cueFor` returns null when `current` is missing.** Without the display model
+  the status is unknown, and answering a round-ending hit with a plain `hit` cue
+  would be wrong; silence is the safe answer to a malformed event.
+- **`isEnabled()` is `preferred && !gated`, and `isPreferred()` is the stored flag
+  alone.** `aria-pressed` must reflect the preference, not audibility — before the
+  first gesture sound is "on" while nothing can be heard, and a toggle showing that
+  as off would be wrong.
+- **The gate is armed before `attachPhysicalKeyboard`.** Both listen on `window`
+  for `keydown`; registration order decides whether the first *typed* letter
+  unlocks audio before its own cue is checked. A synthetic `keydown` is not a
+  browser gesture, so this cannot be shown by dispatching one — `test/sound.test.mjs`
+  asserts the source order instead.
+- **`armGestureGate` removes both listeners on the first unlock**, so repeated
+  arming cannot accumulate handlers.
+- **The mute button is not a filled toggle.** "On" is the default state, and a
+  filled button reads as a selection; the glyph carries the state instead, with the
+  wave and the cross mutually exclusive so the difference is never colour-only.
+- **The sound button's `aria-label` states the effect**, matching the mode toggle:
+  "Sound, on. Mute the game cues." A bare "Sound" with `aria-pressed` is correct
+  ARIA but leaves the player to infer what pressing it does.
+- **Audio is additive end to end.** No `AudioContext`, a constructor that throws,
+  or a `play` that throws all set a `broken` flag and disable the module silently;
+  the game is unaffected. Verified in Node with an empty `window`.
+- **Sound is on by default**, as decided during verification rather than in the
+  interview — a showcase piece that is silent until the player opts in feels broken.
+  The gesture gate is what keeps the first load quiet, not this flag. The overview's
+  Q10 records the mute toggle and the gate but not the default; it is stated here.
+- **Verifying the cues needed a prototype patch, not a subclass.** `osc.frequency.value`
+  reads the *current* value while `setValueAtTime` schedules for the future, so an
+  instrumented `start` reported 440 Hz for every note. Patching
+  `frequency.setValueAtTime` showed the real frequencies and offsets. A patch applied
+  after the context exists misses it entirely, since the instance keeps its own
+  `createOscillator`.
