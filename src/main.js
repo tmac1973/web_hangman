@@ -9,6 +9,14 @@ import { MAX_STRIKES, STRIKE_PARTS } from './game/strikes.js';
 import { subscribe, emit } from './subscribe.js';
 import { setStrikes } from './render/gallows.js';
 import { paintTiles, revealAll, setRevealLine, resetWord } from './render/word.js';
+import {
+  buildKeyboard,
+  paintKey,
+  flashKey,
+  setDisabled as setKeysDisabled,
+  resetAll as resetKeys,
+  attachPhysicalKeyboard,
+} from './render/keyboard.js';
 
 document.body.dataset.phase = 'loading';
 
@@ -60,6 +68,17 @@ function wireRenderers() {
     setPhase(current.status);
     playAgain.hidden = current.status === 'playing';
   }, 'board');
+
+  // A second subscription, to prove the hub fans one event out to independent
+  // renderers: the keyboard knows nothing about the board handler above.
+  subscribe((event) => {
+    if (event.kind === 'start') {
+      resetKeys();
+      return;
+    }
+    paintKey(event.letter, event.outcome);
+    setKeysDisabled(event.current.status !== 'playing');
+  }, 'keyboard');
 }
 
 function setPhase(status) {
@@ -85,6 +104,11 @@ export function submitGuess(letter) {
 }
 
 playAgain.addEventListener('click', startRound);
+
+// Built whether or not there are words, so the control is inspectable on a
+// checkout where the library is still being authored.
+buildKeyboard(submitGuess);
+attachPhysicalKeyboard(submitGuess);
 
 // The console stays the interface until the keyboard lands in Phase 06.
 // __hangman is the game itself, so __hangman.guess('e') repaints the board the

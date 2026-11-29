@@ -107,6 +107,10 @@ svg {
   --key-size: 52px;
   --key-gap: 8px;
   --key-min: 44px;
+  /* Text that sits on --accent. Neither --ink nor --paper works in both schemes:
+     --accent is a mid-tone (relative luminance 0.26 light, 0.39 dark), so white
+     on it is only 3.1:1 and 2.4:1. This is a fixed dark, 5.2:1 and 7.2:1. */
+  --on-accent: #0e1b15;
   --tile-w: 44px;
   --tile-h: 56px;
   --stroke-w: 3px;
@@ -443,7 +447,9 @@ body {
 }
 
 .btn--primary {
-  color: var(--panel);
+  /* Was var(--panel): white on --accent is 3.08:1, under the 4.5:1 this text
+     needs at 16px/600. Phase 08's audit owns the full sweep. */
+  color: var(--on-accent);
   background: var(--accent);
   border-color: var(--accent);
 }
@@ -452,10 +458,109 @@ body {
   transform: translateY(var(--press-shift));
 }
 
+/* -------------------------------------------------------------- keyboard */
+
 .keyboard {
   display: grid;
   gap: var(--key-gap);
+}
+
+/* width: 100% matters: a percentage inside a custom property resolves where the
+   property is USED (on .key), against that element's containing block. Without
+   this the row is sized to its content, so 100% came out at 14px per key. */
+.key-row {
+  display: flex;
+  width: 100%;
+  gap: var(--key-gap);
   justify-content: center;
+}
+
+/* Ten keys is the widest row, so it sets the size for all of them. The floor is
+   the 24px WCAG 2.5.8 AA minimum, not --key-min: ten 44px keys plus nine gaps
+   need 476px, which no viewport in this project's range is. See the phase file. */
+.key {
+  --key-now: clamp(24px, calc((100% - 9 * var(--key-gap)) / 10), var(--key-size));
+
+  display: grid;
+  place-items: center;
+  width: var(--key-now);
+  /* aspect-ratio, not height: var(--key-now) — a height would resolve the same
+     100% against the row's height, which is auto, giving 24px against a 29px
+     width. */
+  aspect-ratio: 1;
+  padding: 0;
+  border: var(--hair) solid var(--rule);
+  border-radius: var(--r-md);
+  background: var(--panel);
+  color: var(--ink);
+  font: 500 var(--fs-title)/1 var(--font-mono);
+  cursor: pointer;
+  transition: background var(--t-fast) var(--ease-out-soft),
+    color var(--t-fast) var(--ease-out-soft),
+    border-color var(--t-fast) var(--ease-out-soft),
+    transform var(--t-fast) var(--ease-out-soft);
+}
+
+.key:hover:not(:disabled) {
+  border-color: var(--ink-soft);
+}
+
+.key:focus-visible {
+  outline: var(--focus-w) solid var(--accent);
+  outline-offset: var(--focus-w);
+}
+
+/* A guessed key is not disabled: it stays focusable and reports its state, so a
+   keyboard user is not thrown past the letters they have already tried. */
+.key:disabled {
+  cursor: default;
+}
+
+/* Hit and miss. A missed key keeps full-opacity text — the letter is meaningful
+   and must still clear 4.5:1 — and is marked by a strike drawn as a background
+   line rather than text-decoration, so the glyph itself is untouched. */
+.key[data-state="hit"] {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: var(--on-accent);
+}
+
+.key[data-state="miss"] {
+  /* The plan asked for a --rule-tinted background, but --ink-soft on --rule is
+     3.6:1. The background stays --panel and the strike carries the state. */
+  border-color: var(--rule);
+  color: var(--ink-soft);
+  background-image: linear-gradient(
+    to top right,
+    transparent calc(50% - var(--hair)),
+    var(--ink-soft) calc(50% - var(--hair)),
+    var(--ink-soft) calc(50% + var(--hair)),
+    transparent calc(50% + var(--hair))
+  );
+}
+
+/* The press flash, set by JS for exactly --t-fast. It is a transform only, so it
+   composites and never reflows. */
+.key[data-pressed] {
+  transform: translateY(var(--press-shift));
+}
+
+@media (prefers-reduced-motion: reduce) {
+  /* The global rule zeroes the duration, which would otherwise leave the key
+     displaced for the length of the JS timer rather than briefly moved. */
+  .key[data-pressed] {
+    transform: none;
+  }
+}
+
+/* Shrink the gaps before the keys, which is what lets the fluid --key-now stay
+   as large as the row allows. --key-min (44px) is only reachable at 544px and
+   above; below that the row is the constraint and keys land at 28-34px, still
+   over the 24px WCAG 2.5.8 AA floor. See the phase file's hit-target note. */
+@media (max-width: 899px) {
+  :root {
+    --key-gap: var(--s-1);
+  }
 }
 
 .pips {

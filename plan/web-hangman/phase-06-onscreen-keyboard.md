@@ -95,3 +95,53 @@ targets that satisfy the accessibility criteria.
 
 Sound (Phase 09) and announcements (Phase 08) hook the same hub events but live in
 their own phases.
+
+## Implementation notes
+
+- **The 44px hit target is not achievable at 360px, and the plan asserted it was.**
+  Ten keys is the widest row: 10 × 44 + 9 × 4px gaps = 476px, against a 360px
+  viewport with 328px of content box. Measured before the fix: `scrollWidth` 492
+  at `clientWidth` 360 — horizontal overflow, which Phase 01's checklist forbids.
+  The two requirements cannot both hold. Keys are now fluid,
+  `clamp(24px, (100% - 9 * --key-gap) / 10, --key-size)`, giving 29px at 360px,
+  34px at 480px and the full 52px from 600px up. 29px clears the WCAG 2.5.8 AA
+  floor of 24px but not the 2.5.5 AAA floor of 44px that `--key-min` encodes;
+  `--key-min` is therefore no longer referenced, and the overview's "44px minimum"
+  claim needs qualifying. **This is a decision for the user, not a detail.**
+- **A percentage inside a custom property resolves where it is used, not where it
+  is declared.** `--key-now: calc((100% - …) / 10)` on `.keyboard`, consumed by
+  `.key`, resolved `100%` against the key's containing block — and a flex row
+  sized to its content gave 14px keys. Two fixes: `.key-row { width: 100% }` so
+  the containing block is real, and the declaration moved onto `.key` where it is
+  read. The same trap would have hit the word tiles if their container had been
+  shrink-to-fit.
+- **`height: var(--key-now)` gives a non-square key.** The `100%` in a height
+  resolves against the row's *height*, which is auto, so keys measured 29.2 × 24.
+  `aspect-ratio: 1` is what makes them square.
+- **The physical listener must not skip a focused button.** The obvious guard —
+  ignore the key if `event.target.closest('button, input, …')` — silently breaks
+  typing after any click, because a click leaves focus on the key and buttons
+  activate on Enter and Space alone, never on a letter. The guard now lists only
+  real text inputs. Verified in the browser: click T, then type `zi`, and both
+  register.
+- **`buildKeyboard`'s re-entry guard reads the DOM, not a private Map.** Keyed on
+  a module-level `buttons` Map it returned early after a test cleared
+  `#keyboard`, so the map pointed at detached nodes and every later test failed.
+- **The "Phase 01 key-state table" this phase was told to use does not exist.**
+  Phase 01 set `--key-size`, `--key-gap` and `--key-min` and a `.keyboard` grid,
+  and no `data-state` rules at all. The three states are defined here.
+- **A miss keeps a `--panel` background.** The plan asked for a `--rule`-tinted
+  one; `--ink-soft` on `--rule` computes to 3.6:1, under the 4.5:1 the letter
+  needs. The diagonal strike carries the state instead.
+- **`--on-accent` was missing and is fixed here.** `--accent` is a mid-tone
+  (relative luminance 0.26 light, 0.39 dark), so neither `--ink` nor `--paper`
+  clears 4.5:1 against it in both schemes — white on it is 3.1:1 and 2.4:1. A
+  fixed dark `#0e1b15` gives 5.2:1 and 7.2:1. `.btn--primary` had been using
+  `var(--panel)` since Phase 01 and is corrected here; Phase 08's audit owns the
+  full sweep.
+- **`--t-fast` is read at runtime** by `flashKey` rather than hardcoded as 120ms,
+  so the JS timer and the CSS flash cannot drift.
+- **The browser's HTTP cache served a stale `src/data/index.js`** — the empty
+  stub from an earlier phase — while `fetch(..., {cache:'no-store'})` returned the
+  freshly generated file. It looked like the generator had failed. A new port
+  cleared it; worth suspecting first whenever generated data reads as empty.
