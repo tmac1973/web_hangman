@@ -1,0 +1,83 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Hangman</title>
+<meta name="description" content="Hangman with a curated library of four thousand words across twenty categories. Normal and hard modes.">
+<meta name="theme-color" media="(prefers-color-scheme: light)" content="#f7f6f3">
+<meta name="theme-color" media="(prefers-color-scheme: dark)" content="#14151a">
+<link rel="icon" href="./favicon.svg">
+<link rel="stylesheet" href="./styles.css">
+<script type="module" src="./src/main.js"></script>
+</head>
+<body data-phase="loading">
+
+<a id="skip-keyboard" class="skip-link" href="#keyboard">Skip to keyboard</a>
+
+<header class="masthead">
+  <h1 id="app-title" class="display">Hangman</h1>
+  <div class="masthead__aside">
+    <div id="header-controls" class="controls">
+      <!-- Filled by Phase 07 (mode toggle) and Phase 09 (mute toggle). -->
+    </div>
+    <div id="pips" class="pips" aria-hidden="true">
+      <!-- Filled by Phase 10: six strike pips. -->
+    </div>
+  </div>
+</header>
+
+<main class="stage">
+  <section id="gallows-panel" class="panel panel--gallows" aria-labelledby="gallows-label">
+    <h2 id="gallows-label" class="label">Gallows</h2>
+    <!-- Created empty here so the DOM contract is complete; Phase 04 draws the
+         frame and the six #part-* groups inside it. -->
+    <svg id="gallows" class="gallows" viewBox="0 0 240 300" role="img"
+         aria-labelledby="gallows-title" data-strikes="0"
+         xmlns="http://www.w3.org/2000/svg">
+      <title id="gallows-title">Hangman — 0 of 6 body parts drawn</title>
+    </svg>
+  </section>
+
+  <section id="word-panel" class="panel panel--word" aria-labelledby="word-label">
+    <h2 id="word-label" class="label">The word</h2>
+    <p id="category-hint" class="hint">Category —</p>
+    <div id="word-tiles" class="tiles" aria-hidden="true">
+      <!-- Filled by Phase 05: one tile per character. -->
+      <span class="placeholder">_ _ _ _ _</span>
+    </div>
+    <p id="word-meta" class="meta"></p>
+    <button id="play-again" class="btn btn--primary" hidden>Play again</button>
+  </section>
+
+  <section class="panel panel--keyboard" aria-labelledby="keyboard-label">
+    <h2 id="keyboard-label" class="label">Guess a letter</h2>
+    <div id="keyboard" class="keyboard">
+      <!-- Filled by Phase 06: 26 buttons in three QWERTY rows. -->
+      <p class="placeholder">Q W E R T Y U I O P</p>
+    </div>
+  </section>
+</main>
+
+<footer class="statusbar">
+  <div id="statusbar" class="stats">
+    <!-- Filled by Phase 10: played · won · rate · streak · best · recent chips. -->
+    <p class="placeholder">Stats</p>
+  </div>
+</footer>
+
+<!-- Created empty and hidden here; Phase 11 fills it and reveals it while
+     body[data-phase="loading"]. -->
+<div id="skeleton" class="skeleton" aria-hidden="true" hidden>
+  <!-- Filled by Phase 11: the loading frame shown until the first round starts. -->
+</div>
+
+<div id="error-panel" class="error" hidden>
+  <!-- Filled by Phase 11: explanation plus a Retry button. -->
+</div>
+
+<div id="chip-popover" class="popover" role="tooltip" hidden></div>
+<div id="live" class="visually-hidden" role="status" aria-live="polite"></div>
+
+</body>
+</html>

@@ -1,0 +1,109 @@
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
+
+// Phase 01 establishes a DOM contract: every region and id the game will ever
+// need exists in index.html from the start, so no later phase adds a top-level
+// region. The list mirrors the table in
+// plan/web-hangman/phase-01-page-skeleton-and-tokens.md.
+
+const CONTRACT_IDS = [
+  'app-title',
+  'header-controls',
+  'pips',
+  'gallows-panel',
+  'gallows',
+  'word-panel',
+  'category-hint',
+  'word-tiles',
+  'word-meta',
+  'play-again',
+  'keyboard',
+  'statusbar',
+  'chip-popover',
+  'live',
+  'skeleton',
+  'error-panel',
+  'skip-keyboard',
+];
+
+const html = readFileSync(new URL('../index.html', import.meta.url), 'utf8');
+const css = readFileSync(new URL('../styles.css', import.meta.url), 'utf8');
+
+test('every contract id exists in index.html', () => {
+  const missing = CONTRACT_IDS.filter((id) => !html.includes(`id="${id}"`));
+  assert.deepEqual(missing, [], `missing ids: ${missing.join(', ')}`);
+});
+
+test('ids in index.html are unique', () => {
+  const found = [...html.matchAll(/id="([^"]+)"/g)].map((m) => m[1]);
+  const dupes = found.filter((id, i) => found.indexOf(id) !== i);
+  assert.deepEqual(dupes, [], `duplicate ids: ${dupes.join(', ')}`);
+});
+
+test('body starts in the loading phase', () => {
+  assert.match(html, /<body[^>]*data-phase="loading"/);
+});
+
+test('the overlays that start empty are hidden, so they cannot cover the page', () => {
+  for (const id of ['skeleton', 'error-panel', 'chip-popover']) {
+    const tag = html.match(new RegExp(`<div id="${id}"[^>]*>`))?.[0];
+    assert.ok(tag, `#${id} missing`);
+    assert.match(tag, /\shidden/, `#${id} must start hidden`);
+  }
+});
+
+test('references are relative, so the site works under the Pages prefix', () => {
+  const refs = [...html.matchAll(/(?:src|href)="([^"]+)"/g)].map((m) => m[1]);
+  const absolute = refs.filter((r) => r.startsWith('/') && !r.startsWith('//'));
+  assert.deepEqual(absolute, [], `root-absolute paths: ${absolute.join(', ')}`);
+});
+
+test('no hex colour appears outside the token blocks', () => {
+  const lines = css.split('\n');
+  let depth = 0;
+  let inTokens = false;
+  const offenders = [];
+
+  lines.forEach((line, i) => {
+    const opens = (line.match(/\{/g) || []).length;
+    const closes = (line.match(/\}/g) || []).length;
+    if (depth === 0 && /:root\s*\{/.test(line)) inTokens = true;
+    if (inTokens && depth === 0 && closes > opens) inTokens = false;
+    if (!inTokens && /#[0-9a-fA-F]{3,8}\b/.test(line)) {
+      offenders.push(`${i + 1}: ${line.trim()}`);
+    }
+    depth += opens - closes;
+  });
+
+  assert.deepEqual(offenders, [], `hex outside tokens:\n${offenders.join('\n')}`);
+});
+
+test('no literal length outside the token block, except breakpoints', () => {
+  const lines = css.split('\n');
+  let depth = 0;
+  let inTokens = false;
+  const offenders = [];
+
+  lines.forEach((line, i) => {
+    const opens = (line.match(/\{/g) || []).length;
+    const closes = (line.match(/\}/g) || []).length;
+    if (depth === 0 && /:root\s*\{/.test(line)) inTokens = true;
+    if (inTokens && depth === 0 && closes > opens) inTokens = false;
+    // Media feature values are breakpoints, not component lengths.
+    const bare = line.replace(/\(\s*(?:min|max)-width[^)]*\)/g, '');
+    if (!inTokens && /[\d.]+px/.test(bare)) offenders.push(`${i + 1}: ${line.trim()}`);
+    depth += opens - closes;
+  });
+
+  assert.deepEqual(offenders, [], `literal px outside tokens:\n${offenders.join('\n')}`);
+});
+
+test('every token used is declared', () => {
+  const declared = new Set(
+    [...css.matchAll(/(--[a-z0-9-]+)\s*:/g)].map((m) => m[1])
+  );
+  const used = new Set([...css.matchAll(/var\((--[a-z0-9-]+)/g)].map((m) => m[1]));
+  const undeclared = [...used].filter((t) => !declared.has(t));
+  assert.deepEqual(undeclared, [], `used but never declared: ${undeclared.join(', ')}`);
+});

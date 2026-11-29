@@ -68,11 +68,14 @@ background they sit on and all meet WCAG 2.2 AA.
 |---|---|---|---|---|
 | `--paper` | `#f7f6f3` | `#14151a` | page background | — |
 | `--panel` | `#ffffff` | `#1b1d24` | card background | — |
-| `--ink` | `#1b1b1b` | `#eceae4` | body text, gallows frame | 16.2:1 / 15.1:1 |
-| `--ink-soft` | `#6d6a64` | `#9a978f` | labels, figure strokes, dimmed keys | 4.9:1 / 6.4:1 |
+| `--ink` | `#1b1b1b` | `#eceae4` | body text, gallows frame | 15.9:1 / 15.2:1 |
+| `--ink-soft` | `#6d6a64` | `#9a978f` | labels, figure strokes | 5.0:1 / 6.3:1 |
 | `--rule` | `#d9d5cc` | `#2e313a` | hairlines, blank underlines | non-text |
-| `--accent` | `#2f6f4f` | `#57b98a` | correct letters, focus ring, hit keys | 5.4:1 / 7.9:1 |
-| `--danger` | `#b4402f` | `#e2685a` | sixth part, lost reveal | 5.1:1 / 5.4:1 |
+| `--accent` | `#2f6f4f` | `#57b98a` | correct letters, focus ring, hit keys | 5.5:1 / 7.6:1 |
+| `--danger` | `#b4402f` | `#e2685a` | sixth part, lost reveal | 5.2:1 / 5.5:1 |
+
+Ratios are measured against `--paper` in each scheme and all clear WCAG 2.2 AA
+(4.5:1 text, 3:1 non-text).
 
 ## The scale
 
@@ -95,9 +98,11 @@ background they sit on and all meet WCAG 2.2 AA.
   `--rule` diagonal mark drawn across the key. Miss keys are never dimmed by
   opacity — the letter on them is meaningful text and must hold 4.5:1, which an
   alpha fade would break (Phase 06).
-- **Type scale** display `clamp(28px, 3.2vw, 44px)` weight 700 tracking −0.02em ·
-  title 20px/600 · body 16px/400 · label 13px/600 tracking 0.06em uppercase ·
-  mono (blanks) `clamp(20px, 2.4vw, 32px)` weight 500.
+- **Type scale** `--fs-display: clamp(28px, 3.2vw, 44px)` weight 700 tracking
+  −0.02em · `--fs-title: 20px`/600 · `--fs-body: 16px`/400 ·
+  `--fs-label: 13px`/600 tracking 0.06em uppercase ·
+  `--fs-blank: clamp(20px, 2.4vw, 32px)` weight 500 in `--font-mono`.
+  `test/contract.test.mjs` fails if any `var()` in the stylesheet is undeclared.
 
 ## Tasks
 
@@ -146,7 +151,10 @@ background they sit on and all meet WCAG 2.2 AA.
   nothing; a grep for `px` in the component sections returns nothing that is not
   a token definition.
 - Switching the OS to dark mode recolours the page with no layout change.
-- The page works opened directly from disk (`file://`) — no fetch, no build.
+- Opening `index.html` directly from disk works for Phase 01, which imports no
+  modules. From Phase 03 onward the page has `import` statements, and browsers
+  block ES modules over `file://` (CORS, opaque origin), so it must be served —
+  `npm run serve` is one command.
 
 ## Not in this phase
 
