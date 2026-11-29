@@ -24,3 +24,22 @@ Verified 2026-11-29 in Chromium (Playwright), light mode.
       errors. (From Phase 03 the page imports modules, so `file://` will not
       work — always use `npm run serve`.)
 - [x] No hex colour appears outside the `:root` and dark-mode token blocks.
+
+## Word data (Phase 02)
+
+The pipeline is automated; what needs a human is the judgement in the library
+itself. Run these once `data/words/` is complete, when the three skipped tests
+in `test/data.test.mjs` start running.
+
+- [ ] Every category reads as a coherent group — no word that makes a player
+      guess a different category than the one it sits in.
+- [ ] Spot-check 20 random words for guessability: could a literate adult reasonably
+      get them? `npm run data` proves they are valid, not that they are fair.
+- [ ] Read 20 random glosses: accurate, no circular definition, no word repeated
+      from its own entry.
+- [ ] No proper noun slipped through the blocklist (place names, brand names,
+      given names).
+- [ ] `npm run data` reports 4,000 words and `npm run data -- --check` passes on
+      a clean checkout.
+- [ ] `data/seed/ATTRIBUTION.md` still matches the file actually vendored —
+      same source, same commit, same licence.

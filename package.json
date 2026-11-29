@@ -7,6 +7,8 @@
   "scripts": {
     "serve": "python3 -m http.server",
     "test": "node --test test/*.test.mjs",
-    "lint": "node scripts/lint.mjs"
+    "lint": "node scripts/lint.mjs",
+    "data": "node scripts/build-data.mjs",
+    "seed": "node scripts/seed-draft.mjs"
   }
 }

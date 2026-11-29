@@ -1,0 +1,25 @@
+{
+  "$comment": "The 20 categories and their exact word counts. Totals 4,000. Changing a target means changing the library; scripts/vet.mjs enforces an exact match.",
+  "categories": [
+    { "slug": "animals", "name": "Animals", "target": 280 },
+    { "slug": "birds", "name": "Birds", "target": 170 },
+    { "slug": "sea-life", "name": "Sea life", "target": 170 },
+    { "slug": "insects", "name": "Insects & spiders", "target": 130 },
+    { "slug": "plants", "name": "Plants & trees", "target": 210 },
+    { "slug": "produce", "name": "Fruit & vegetables", "target": 230 },
+    { "slug": "food-drink", "name": "Food & drink", "target": 250 },
+    { "slug": "kitchen", "name": "Kitchen & cooking", "target": 170 },
+    { "slug": "household", "name": "Household & furniture", "target": 210 },
+    { "slug": "tools", "name": "Tools & materials", "target": 180 },
+    { "slug": "clothing", "name": "Clothing & accessories", "target": 210 },
+    { "slug": "body", "name": "Body & health", "target": 200 },
+    { "slug": "nature", "name": "Nature & weather", "target": 210 },
+    { "slug": "places", "name": "Places & buildings", "target": 210 },
+    { "slug": "travel", "name": "Travel & transport", "target": 200 },
+    { "slug": "music", "name": "Music & instruments", "target": 160 },
+    { "slug": "sports", "name": "Sports & games", "target": 210 },
+    { "slug": "people", "name": "Jobs & people", "target": 200 },
+    { "slug": "feelings", "name": "Feelings & character", "target": 190 },
+    { "slug": "school", "name": "School & learning", "target": 210 }
+  ]
+}

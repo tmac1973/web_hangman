@@ -48,23 +48,42 @@ data/
   categories.json     the 20 categories and their word counts
   words/*.json        the authored word library — one file per category
   seed/               the licensed frequency list the library was seeded from
-scripts/              authoring tools: seed draft, validator, data build
-test/                 node:test suites
+scripts/              build-data, vet, seed-draft, lint, check-page
+                      blocklist.txt — words the seed must never suggest
+test/                 node:test suites, plus fixtures/ used by the builder's tests
 docs/                 manual checklist and release verification
 plan/                 the project overview and 12-phase implementation plan
 ```
 
-## Regenerating the word data
+## The word data
 
-`data/words/*.json` is the source of truth; `src/data/` is generated from it.
+`data/words/*.json` is the source of truth; `src/data/` is generated from it and
+must never be edited by hand.
 
 ```sh
 npm run data                 # validate and emit src/data/
 npm run data -- --check      # validate only, and fail if src/data/ is stale
+npm run seed                 # rebuild the candidate pool from the seed list
+npm run seed -- 50000        # same, from a deeper slice of the frequency list
 ```
 
 The build fails on any word that is not `a–z`, outside 3–12 characters,
-duplicated anywhere, or whose gloss breaks the rules.
+duplicated anywhere, or whose gloss breaks the rules — see `scripts/vet.mjs` for
+the exact numbers.
+
+Authoring a category goes like this:
+
+1. `npm run seed` writes `data/_unsorted.json`, the common words still without a
+   home, in frequency order. It is generated, so it is not committed.
+2. Move entries into `data/words/<slug>.json`, giving each a 4–9 word gloss,
+   until the file holds exactly the category's `target` from
+   `data/categories.json`.
+3. `npm run data` validates and regenerates `src/data/`.
+
+Words the pipeline should never suggest go in `scripts/blocklist.txt`, one per
+line. It holds function words — articles, pronouns, prepositions, auxiliaries —
+because those are not names for anything and cannot sit in a category. A word
+listed twice is an error.
 
 ## Data licence
 
@@ -87,9 +106,10 @@ The design constraints worth knowing before contributing are in
 
 ## Status
 
-Built in the twelve phases under `plan/web-hangman/`. Phase 01 — the page
-skeleton, DOM contract and design tokens — is done; the game logic and art come
-next.
+Built in the twelve phases under `plan/web-hangman/`. Done so far: Phase 01, the
+page skeleton, DOM contract and design tokens; and the Phase 02 pipeline — the
+seed, validator and generator. The 4,000 word entries themselves are still being
+authored, so the data checks skip rather than fail until that is complete.
 
 ## Licence
 
