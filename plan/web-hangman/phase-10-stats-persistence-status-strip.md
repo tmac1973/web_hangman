@@ -108,3 +108,50 @@ the elements.
 ## Not in this phase
 
 Leaderboards and cross-device sync — both non-goals.
+
+## Implementation notes
+
+- **The plan's compact `w`/`g` field names caused a real bug.** `valid()` checked
+  `isCount(e.g)` — but `g` is the **gloss string**, so every document containing a
+  real gloss failed validation and silently reset to zeros. `recordRound` appeared
+  to work and the next `read()` returned defaults. The entries are now `word` and
+  `gloss`: with the list capped at five, the saving was a few bytes and the
+  ambiguity was not worth it. A test now feeds a document with each field the wrong
+  type and asserts a reset.
+- **Filling `#pips` introduced a horizontal overflow the empty element could not.**
+  The masthead holds the title, two controls and six pips: 458px against a 328px
+  content box at 360px, so `scrollWidth` was 474. `.masthead` now wraps below 900px.
+  Phase 01's no-overflow rule had never been tested against a populated pips row.
+- **`.btn` needed `white-space: nowrap`.** Wrapping made "Hard mode" two lines and
+  the masthead 130px tall on a phone.
+- **`#pips` is `aria-hidden`, not `aria-label`ed.** The plan asked for
+  `aria-label="n guesses left"`, but the live region already says exactly that in
+  every miss sentence — a second announcement would compete with it, and
+  `aria-hidden` plus a label is self-contradictory. The label is still written, for
+  a reader that exposes the element regardless.
+- **Recent chips are focusable buttons with a delegated-free listener set.**
+  `pointerenter`/`pointerleave` do not bubble, so delegation needs a capture-phase
+  trick that also fires for the container; listeners per chip are simpler and die
+  with the rebuild.
+- **The popover is clamped, not merely positioned.** A chip near the right edge at
+  360px pushed it off-screen; `left` is clamped inside the viewport and it falls
+  below the chip when there is no room above.
+- **Space text nodes between the stats.** `textContent` was `played1won0rate0%`,
+  which a reader may run together; whitespace-only children are not rendered as flex
+  items, so the layout is identical. Verified: one row, no overflow.
+- **The reset button owns the two-click gesture; `main.js` owns the store write.**
+  An earlier draft had it repaint itself *and* a delegated listener call `onReset` —
+  two paths for one action. A timer reverts the armed state after 4s so a player who
+  walks away does not leave it armed.
+- **`read()` deep-copies `recent`**, so a renderer mutating what it painted cannot
+  corrupt the store; a test asserts it.
+- **The migration runs only when the document is absent**, so a half-finished
+  migration can never resurrect an old preference, and the legacy keys are deleted
+  on the way in.
+- **`test/helpers/dom-stub.mjs` grew text nodes.** Once the renderers passed strings
+  to `append`, the stub's tree walk hit objects with no `className`.
+
+## Deviations from the plan
+
+Recent entries are `word`/`gloss`, not `w`/`g`. `#pips` is `aria-hidden` rather than
+labelled. The masthead wraps below 900px, which the plan did not anticipate.

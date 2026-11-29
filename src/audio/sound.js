@@ -4,20 +4,17 @@
 // will not let an AudioContext start before a gesture anyway, and waiting for one
 // also means a background tab that auto-plays nothing stays quiet.
 
-import { readKey, writeKey } from '../state/persist.js';
+// The value lives in the shared hangman.v1 document. store.js migrates a
+// pre-Phase-10 hangman.sound key on its first read, so this module never looks at
+// it directly.
+import { read, write } from '../state/store.js';
 import * as synth from './synth.js';
 
-const KEY = 'sound';
-
-let enabled = decode(readKey(KEY));
+// Sound is on by default. A showcase piece that is silent until the player finds
+// the toggle feels broken; the gesture gate is what keeps the first load quiet,
+// not this flag.
+let enabled = read().sound;
 let gated = true;
-
-function decode(value) {
-  // Sound is on by default. A showcase piece that is silent until the player
-  // finds a toggle feels broken; the gesture gate is what keeps the first load
-  // quiet, not this flag.
-  return value === null ? true : value !== 'off';
-}
 
 function unlock() {
   gated = false;
@@ -43,7 +40,7 @@ export function isPreferred() {
 
 export function setEnabled(value) {
   enabled = Boolean(value);
-  writeKey(KEY, enabled ? 'on' : 'off');
+  write({ sound: enabled });
   return enabled;
 }
 

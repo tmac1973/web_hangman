@@ -36,9 +36,10 @@
         </svg>
       </button>
     </div>
-    <div id="pips" class="pips" aria-hidden="true">
-      <!-- Filled by Phase 10: six strike pips. -->
-    </div>
+    <!-- Decorative: the live region already announces "n guesses left" in every
+         miss sentence, so announcing these too would compete with it. Built by
+         src/render/stats.js. -->
+    <div id="pips" class="pips" aria-hidden="true"></div>
   </div>
 </header>
 
@@ -115,8 +116,8 @@
 
 <footer class="statusbar">
   <div id="statusbar" class="stats">
-    <!-- Filled by Phase 10: played · won · rate · streak · best · recent chips. -->
-    <p class="placeholder">Stats</p>
+    <!-- Filled by src/render/stats.js: played · won · rate · streak · best,
+         the recent-word chips, and the reset control. -->
   </div>
 </footer>
 

@@ -200,3 +200,28 @@ run these after `npm run data`.
 - [ ] In a browser that blocks audio, or with the output unplugged, the game plays
       identically and silently with no console errors.
 - [ ] Sound and reduced motion are independent: turning one off leaves the other.
+
+## Stats and persistence (Phase 10)
+
+- [ ] Play ten mixed rounds and check `played`, `won`, `rate`, `streak` and `best`
+      after each one, then reload and check them again.
+- [ ] A win raises the streak; a loss resets it to zero; the next win starts at one.
+      `best` only ever goes up.
+- [ ] The five chips are the last five words, newest on the left, each marked ✓ or ✗.
+- [ ] Hover a chip and Tab to one: the popover shows `word · category` and the gloss.
+      Escape dismisses it.
+- [ ] **At 360px, open the popover on the rightmost chip** — it must stay fully on
+      screen, and the page must not scroll sideways.
+- [ ] Reset stats: the first click says "Click again to confirm" and changes nothing;
+      the second clears the counters and chips; waiting four seconds reverts it.
+      Mode and sound must survive a reset.
+- [ ] Upgrade: with only the old `hangman.mode` / `hangman.sound` keys present, a
+      load carries them into `hangman.v1` and deletes both.
+- [ ] Fill `hangman.v1` with `{{` and reload: a working game, zeroed stats, no
+      console error.
+- [ ] With storage blocked, the strip still counts the current session and nothing
+      throws.
+- [ ] The pips tick down in step with the gallows — six left at the start, none at
+      the sixth miss — and are not announced separately.
+- [ ] The masthead wraps rather than overflowing at 360px, and "Hard mode" stays on
+      one line.

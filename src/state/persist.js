@@ -33,3 +33,18 @@ export function writeKey(key, value) {
     return false;
   }
 }
+
+/**
+ * Used by the one-time migration in store.js. A key that cannot be removed is not
+ * worth surfacing: the migration is idempotent, and the document takes precedence
+ * over a leftover legacy key on every later read.
+ * @param {string} key without the hangman. prefix
+ */
+export function removeKey(key) {
+  try {
+    localStorage.removeItem(PREFIX + key);
+    return true;
+  } catch {
+    return false;
+  }
+}

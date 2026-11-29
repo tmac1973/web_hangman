@@ -17,6 +17,10 @@ globalThis.localStorage = {
     if (blockStorage) throw new Error('quota exceeded');
     store.set(key, String(value));
   },
+  removeItem(key) {
+    if (blockStorage) throw new Error('storage disabled');
+    store.delete(key);
+  },
 };
 
 globalThis.window = new El('window');
@@ -78,21 +82,41 @@ test('sound is on by default', () => {
   assert.equal(isPreferred(), true);
 });
 
+// Phase 10 moved the preference into the shared hangman.v1 document. The legacy
+// key is read once by the migration and then deleted, so a test that wants the
+// migration path must clear the document first.
+const freshDoc = () => {
+  store.delete('hangman.v1');
+  store.delete(KEY);
+};
+
 test('a stored preference is read at load', async () => {
+  freshDoc();
   store.set(KEY, 'off');
   assert.equal((await freshSound()).isPreferred(), false);
 });
 
+test('a legacy preference migrates into the document and its key is removed', async () => {
+  freshDoc();
+  store.set(KEY, 'off');
+  const mod = await freshSound();
+  assert.equal(mod.isPreferred(), false);
+  assert.equal(store.get(KEY), undefined, 'the legacy key must be gone');
+  assert.equal(JSON.parse(store.get('hangman.v1')).sound, false);
+});
+
 test('an unparseable stored value falls back to on', async () => {
+  freshDoc();
   store.set(KEY, 'maybe');
   assert.equal((await freshSound()).isPreferred(), true);
 });
 
-test('setEnabled persists', () => {
+test('setEnabled persists in the document', () => {
   assert.equal(setEnabled(false), false);
-  assert.equal(store.get(KEY), 'off');
+  assert.equal(JSON.parse(store.get('hangman.v1')).sound, false);
   assert.equal(setEnabled(true), true);
-  assert.equal(store.get(KEY), 'on');
+  assert.equal(JSON.parse(store.get('hangman.v1')).sound, true);
+  assert.equal(store.get(KEY), undefined, 'the legacy key must not be written');
 });
 
 test('toggleEnabled flips', () => {

@@ -1,6 +1,20 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { readFileSync } from 'node:fs';
+import { readFileSync, readdirSync, statSync } from 'node:fs';
+import { fileURLToPath } from 'node:url';
+import { dirname, join } from 'node:path';
+
+const root = join(dirname(fileURLToPath(import.meta.url)), '..');
+
+function walk(dir) {
+  const out = [];
+  for (const entry of readdirSync(dir)) {
+    const full = join(dir, entry);
+    if (statSync(full).isDirectory()) out.push(...walk(full));
+    else out.push(full);
+  }
+  return out;
+}
 
 // Phase 01 establishes a DOM contract: every region and id the game will ever
 // need exists in index.html from the start, so no later phase adds a top-level
@@ -162,6 +176,24 @@ test('a decorative svg inside a control is hidden from assistive technology', ()
 
 // The gallows svg is deliberately NOT covered by the rule above: it is a real
 // image with role="img" and a title, asserted in gallows.test.mjs.
+
+test('no class rule is left behind when its markup goes away', () => {
+  // Regions are replaced by renderers as phases land, and a rule for a class
+  // nothing emits any more reads as if something still uses it.
+  const js = walk(join(root, 'src'))
+    .filter((f) => /\.js$/.test(f))
+    .map((f) => readFileSync(f, 'utf8'))
+    .join('\n');
+
+  const declared = [...new Set([...css.matchAll(/\.([a-z][a-z0-9_-]*)/g)].map((m) => m[1]))];
+  // A modifier is matched on its block, because renderers build them from a
+  // template: `chip chip--${outcome}` never contains the literal chip--won.
+  const unused = declared.filter((cls) => {
+    const block = cls.split('--')[0];
+    return !html.includes(block) && !js.includes(block);
+  });
+  assert.deepEqual(unused, [], `classes no rule should own: ${unused.join(', ')}`);
+});
 
 test('every token used is declared', () => {
   const declared = new Set(

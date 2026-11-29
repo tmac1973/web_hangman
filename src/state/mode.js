@@ -5,13 +5,16 @@
 // Mode changes are SETTINGS changes and travel on this module's own subscribe,
 // never on src/subscribe.js's game-event stream. main.js is the only place the
 // two meet.
+//
+// The value lives in the shared hangman.v1 document rather than its own key. A
+// first read of a pre-Phase-10 install still finds hangman.mode, because store.js
+// migrates it; this module does not know or care.
 
-import { readKey, writeKey } from './persist.js';
+import { read, write } from './store.js';
 
 const MODES = ['normal', 'hard'];
-const KEY = 'mode';
 
-let current = decode(readKey(KEY));
+let current = decode(read().mode);
 const handlers = new Set();
 
 function decode(value) {
@@ -34,7 +37,7 @@ export function setMode(mode) {
   if (mode === current) return false;
 
   current = mode;
-  writeKey(KEY, mode);
+  write({ mode });
   for (const fn of handlers) {
     try {
       fn(mode);

@@ -29,6 +29,13 @@ import {
   armGestureGate,
 } from './audio/sound.js';
 import * as synth from './audio/synth.js';
+import * as store from './state/store.js';
+import {
+  paintStats,
+  paintPips,
+  attachChipBehaviour,
+  attachReset,
+} from './render/stats.js';
 
 document.body.dataset.phase = 'loading';
 
@@ -108,6 +115,17 @@ function wireRenderers() {
     const cue = cueFor(event);
     if (cue) synth.play(cue);
   }, 'sound');
+
+  // Record, then paint: the round that just ended must already be in the strip by
+  // the time it is drawn. A start repaints too, so the pips and the counters are
+  // right for the new round.
+  subscribe((event) => {
+    if (event.kind === 'guess' && event.current.status !== 'playing') {
+      store.recordRound(event);
+    }
+    paintStats();
+    paintPips(event.current.strikesMade);
+  }, 'stats');
 }
 
 function setPhase(status) {
@@ -202,10 +220,13 @@ attachPhysicalKeyboard(submitGuess);
 syncModeButton(getMode());
 syncSoundButton();
 paintHint(getMode(), null);
+attachChipBehaviour();
+attachReset(store.resetStats);
+paintStats();
+paintPips(0);
 
-// The console stays the interface until the keyboard lands in Phase 06.
-// __hangman is the game itself, so __hangman.guess('e') repaints the board the
-// same way a click will; __hangmanInfo carries the constants.
+// __hangman is the game itself, so __hangman.guess('e') repaints the board exactly
+// as a click does; __hangmanInfo carries the constants.
 window.__hangman = game && {
   ...game,
   guess: submitGuess,

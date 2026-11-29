@@ -13,6 +13,10 @@ globalThis.localStorage = {
     if (blockWrites) throw new Error('quota exceeded');
     store.set(key, String(value));
   },
+  removeItem(key) {
+    if (blockReads) throw new Error('storage disabled');
+    store.delete(key);
+  },
 };
 
 import { test } from 'node:test';
@@ -60,8 +64,20 @@ test('a stored null falls back to normal', async () => {
 
 test('setMode persists and reports whether anything changed', () => {
   assert.equal(setMode('hard'), true);
-  assert.equal(store.get(KEY), 'hard');
+  // Phase 10 moved the value into the shared document; the API did not change.
+  assert.equal(JSON.parse(store.get('hangman.v1')).mode, 'hard');
+  assert.equal(store.get(KEY), undefined, 'the legacy key must not be written');
   assert.equal(setMode('hard'), false, 'setting the same mode is not a change');
+});
+
+test('setMode leaves the other document fields alone', () => {
+  setMode('hard');
+  const before = JSON.parse(store.get('hangman.v1'));
+  assert.equal(before.sound, true);
+  assert.equal(before.games, 0);
+  setMode('normal');
+  const after = JSON.parse(store.get('hangman.v1'));
+  assert.deepEqual({ ...after, mode: before.mode }, before);
 });
 
 test('setMode rejects an unknown mode', () => {
