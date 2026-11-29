@@ -94,10 +94,19 @@ svg {
   --ease-in-out-soft: cubic-bezier(0.65, 0.05, 0.36, 1);
   --ease-spring: cubic-bezier(0.34, 1.56, 0.64, 1);
 
-  /* Duration. --stagger separates two shapes of one element. */
+  /* Duration. --stagger separates two shapes of one element. The holds are
+     delays, not durations, and are exempt from the 420ms ceiling; see
+     docs/motion.md, which is the script every sequence below follows. */
   --t-fast: 120ms;
   --t-med: 240ms;
   --t-slow: 420ms;
+  --hold-win: 240ms;
+  --hold-lose: 320ms;
+  --settle-scale: 1.02;
+  --sway-displace: 6px;
+  --sway-period: 2s;
+  --sway-angle: 1.2deg;
+  --figure-origin: 176px 50px;
   --stagger: 80ms;
 
   /* Hairlines and small constants, so no rule outside :root carries a length. */
@@ -176,6 +185,9 @@ body {
 
 .controls {
   display: flex;
+  /* The masthead aligns its children on the baseline, which would drop an icon
+     button below a text one; centring here keeps the two glyphs level. */
+  align-items: center;
   gap: var(--s-2);
   min-height: var(--key-min);
 }
@@ -235,6 +247,23 @@ body {
     gap: var(--s-3);
   }
 
+}
+
+/* The middle band has room for two columns but not for a 240px gallows beside a
+   52px keyboard: 240 + 32 + 592 is 864px, and the content box here is 668. Going
+   single-column instead stacks the full-height gallows above the word and the
+   keyboard, which overflows 900px of height and scrolls. Scaling the frame down
+   keeps the two-column proportions, which is the point of the density pass -- the
+   board should keep its shape, not its margins. At 180px the keyboard column is
+   456px wide, so keys land at ~42px, well over the 24px floor. */
+@media (min-width: 700px) and (max-width: 899px) {
+  :root {
+    --gallows-w: 180px;
+    --gallows-h: 225px;
+  }
+}
+
+@media (max-width: 699px) {
   .stage {
     grid-template-columns: 1fr;
     grid-template-areas:
@@ -345,19 +374,20 @@ body {
 /* Tension: the only idle motion in the app. Phase 11 layers its lose flourish on
    top of this rather than competing with it. */
 @media (prefers-reduced-motion: no-preference) {
+  /* The pivot is the end of the rope, not the figure's centre. */
   #gallows[data-strikes="4"] .figure,
   #gallows[data-strikes="5"] .figure,
   #gallows[data-strikes="6"] .figure {
-    transform-origin: 176px 50px;
-    animation: sway 2s var(--ease-in-out-soft) infinite alternate;
+    transform-origin: var(--figure-origin);
+    animation: sway var(--sway-period) var(--ease-in-out-soft) infinite alternate;
   }
 
   @keyframes sway {
     from {
-      transform: rotate(-1.2deg);
+      transform: rotate(calc(-1 * var(--sway-angle)));
     }
     to {
-      transform: rotate(1.2deg);
+      transform: rotate(var(--sway-angle));
     }
   }
 }
@@ -421,6 +451,8 @@ body {
   min-height: 1.5em;
   font-size: var(--fs-title);
   color: var(--ink-soft);
+  /* A gloss is a phrase, and two ragged lines read worse than two balanced ones. */
+  text-wrap: balance;
   opacity: 0;
   transform: translateY(var(--s-1));
   transition: opacity var(--t-med) var(--ease-out-soft) var(--t-med),
@@ -848,12 +880,69 @@ body[data-mode="hard"] .hint[data-state="hidden"] {
   color: var(--ink-soft);
 }
 
-.error {
-  display: grid;
-  gap: var(--s-4);
-  place-content: center;
-  padding: var(--s-6);
-  text-align: center;
+/* ------------------------------------------------------------ flourishes */
+
+/* The end-of-round motion. Every rule here keys off body[data-phase], which
+   src/main.js writes and no renderer touches; see docs/motion.md. */
+
+/* A settle is a scale about the panel's centre, so it grows in place rather than
+   sliding. It runs once: an infinite transform would fight the layout. */
+body[data-phase="won"] .panel--word {
+  animation: settle var(--t-med) var(--ease-spring) var(--hold-win) 1;
+}
+
+@keyframes settle {
+  50% {
+    transform: scale(var(--settle-scale));
+  }
+}
+
+/* The drop lives on #figure-drop so the idle sway on .figure keeps running; two
+   animations on one element would replace each other, not compose. */
+body[data-phase="lost"] #figure-drop {
+  animation: drop var(--t-slow) var(--ease-out-soft) var(--hold-lose) 1;
+}
+
+@keyframes drop {
+  0% {
+    transform: translateY(var(--sway-displace));
+  }
+  45% {
+    transform: translateY(calc(-0.35 * var(--sway-displace)));
+  }
+  75% {
+    transform: translateY(calc(0.12 * var(--sway-displace)));
+  }
+  100% {
+    transform: none;
+  }
+}
+
+/* The reveal line lands after the flourish it follows, so the word settles or
+   drops first and only then explains itself. */
+body[data-phase="won"] .meta {
+  transition-delay: calc(var(--hold-win) + var(--t-med));
+}
+
+body[data-phase="lost"] .meta {
+  transition-delay: var(--hold-lose);
+}
+
+/* The still-hidden letters appear on the same beat as the drop, so the figure and
+   the word fail together. It is their opacity that is delayed; the danger colour is
+   set at the same moment and needs no transition of its own. */
+body[data-phase="lost"] .tile[data-revealed] .glyph {
+  transition-delay: var(--hold-lose);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  /* The global rule zeroes the durations; these remove the displacements
+     themselves, so a settle or a drop can never leave a transform applied. */
+  body[data-phase="won"] .panel--word,
+  body[data-phase="lost"] #figure-drop {
+    animation: none;
+    transform: none;
+  }
 }
 
 /* ----------------------------------------------------------------- misc */
@@ -902,6 +991,8 @@ body[data-mode="hard"] .hint[data-state="hidden"] {
 
 /* Both overlays are created empty by Phase 01 and stay hidden until the phase
    that fills them removes the hidden attribute. */
+/* The skeleton is shown by data-phase, not by a hidden attribute, so it is
+   correct on the first paint — before any module has run to set anything. */
 .skeleton {
   position: fixed;
   inset: 0;
@@ -911,7 +1002,123 @@ body[data-mode="hard"] .hint[data-state="hidden"] {
   background: var(--paper);
 }
 
-.skeleton[hidden],
+body:not([data-phase="loading"]) .skeleton {
+  display: none;
+}
+
+.skeleton__board {
+  display: grid;
+  grid-template-columns: var(--gallows-w) minmax(0, 1fr);
+  gap: var(--s-6);
+  align-items: center;
+}
+
+/* The real frame's silhouette at low opacity: post, beam, brace. */
+.skeleton__gallows {
+  position: relative;
+  width: var(--gallows-w);
+  height: var(--gallows-h);
+}
+
+.skeleton__bar {
+  position: absolute;
+  background: var(--rule);
+}
+
+.skeleton__bar.is-post {
+  top: 0;
+  bottom: 0;
+  left: 17%;
+  width: var(--stroke-w);
+}
+
+.skeleton__bar.is-beam {
+  top: 8%;
+  left: 17%;
+  width: 57%;
+  height: var(--stroke-w);
+}
+
+/* The real brace runs from (40,52) up to (72,24), so it rises to the right. */
+.skeleton__bar.is-brace {
+  top: 8%;
+  left: 17%;
+  width: 14%;
+  height: var(--stroke-w);
+  transform: rotate(-45deg);
+  transform-origin: left top;
+}
+
+.skeleton__side {
+  display: grid;
+  gap: var(--s-6);
+  justify-items: center;
+}
+
+.skeleton__tiles {
+  display: flex;
+  gap: var(--s-2);
+  justify-content: center;
+}
+
+.skeleton__tiles span {
+  width: var(--tile-w);
+  height: var(--tile-h);
+  border-bottom: var(--hair) solid var(--rule);
+}
+
+/* Three rows of squares drawn as a background, so the keyboard placeholder costs
+   three elements rather than twenty-six. The width has to be stated: a grid item
+   under justify-items: center has no intrinsic width, and without one the gradient
+   paints nothing at all. --cols matches the real QWERTY row lengths. */
+.skeleton__keyrow {
+  --cols: 10;
+  width: calc(var(--cols) * (var(--key-size) + var(--key-gap)) - var(--key-gap));
+  height: var(--key-size);
+  margin-block: calc(var(--key-gap) / 2);
+  background-image: repeating-linear-gradient(
+    to right,
+    var(--rule) 0 var(--key-size),
+    transparent var(--key-size) calc(var(--key-size) + var(--key-gap))
+  );
+}
+
+.skeleton__keyrow:nth-child(2) {
+  --cols: 9;
+}
+
+.skeleton__keyrow:nth-child(3) {
+  --cols: 7;
+}
+
+.error {
+  position: fixed;
+  inset: 0;
+  z-index: 30;
+  display: grid;
+  gap: var(--s-4);
+  place-content: center;
+  padding: var(--s-6);
+  text-align: center;
+  background: var(--paper);
+}
+
 .error[hidden] {
   display: none;
+}
+
+.error__title {
+  font-size: var(--fs-display);
+}
+
+.error__detail {
+  max-width: 44ch;
+  color: var(--ink-soft);
+  text-wrap: balance;
+}
+
+/* .btn is justify-self: start for the board, where it sits under the word. In a
+   centred panel that reads as misaligned. */
+.error .btn {
+  justify-self: center;
 }

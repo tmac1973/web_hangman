@@ -36,6 +36,7 @@ import {
   attachChipBehaviour,
   attachReset,
 } from './render/stats.js';
+import { setSkeletonLength, hideSkeleton } from './render/skeleton.js';
 
 document.body.dataset.phase = 'loading';
 
@@ -50,21 +51,69 @@ let game = null;
 // wired and verifiable on a checkout where the library is still being authored.
 wireRenderers();
 
-try {
+/** Thrown when the build is incomplete rather than unreachable. */
+class EmptyLibrary extends Error {}
+
+/**
+ * The one path that can fail at load: the generated data modules. Retry re-runs
+ * exactly this, so a transient failure recovers without a reload.
+ */
+async function loadLibrary() {
+  // No cache-buster. The module is already in the registry after the first
+  // attempt, so Retry costs nothing, and appending a query would make the page
+  // depend on the network — breaking it offline, where a reload is the point.
   const index = await import('./data/index.js');
-  if (index.TOTAL_WORDS > 0) {
-    game = createGame({ index, drawWord });
-    startRound();
-  } else {
-    console.warn('The word library is empty. Run `npm run data`.');
+  // The frame is in index.html so it is correct from first paint; this only sets
+  // how many placeholder tiles to show, from the library's median word length.
+  setSkeletonLength(index.MEDIAN_LENGTH);
+  if (index.TOTAL_WORDS === 0) {
+    // A distinct condition from a failed import: nothing went wrong on the
+    // network, the build is incomplete. That only happens on a checkout where
+    // data/words/ is still being authored, so it warns rather than failing.
+    throw new EmptyLibrary();
   }
-} catch (error) {
-  console.warn(
-    'No word library yet, so there is no round to play. Generate one with ' +
-      '`npm run data` after authoring data/words/. ' +
-      `(${error.message})`
-  );
+  game = createGame({ index, drawWord });
+  exposeToConsole();
+  startRound();
 }
+
+const errorPanel = document.getElementById('error-panel');
+const errorDetail = document.getElementById('error-detail');
+
+function showError(message) {
+  document.body.dataset.phase = 'error';
+  errorDetail.textContent = message;
+  errorPanel.hidden = false;
+}
+
+function hideError() {
+  errorPanel.hidden = true;
+}
+
+function startLoad() {
+  hideError();
+  document.body.dataset.phase = 'loading';
+  loadLibrary().catch((error) => {
+    if (error instanceof EmptyLibrary) {
+      // Not a failure. This is the state of a checkout where data/words/ is
+      // still being authored, and the page is meant to stay loadable there.
+      console.warn('The word library is empty. Run `npm run data`.');
+      // Nothing will emit a start event to clear the skeleton, so clear it here:
+      // the page stays inspectable with its renderers wired and no round.
+      hideSkeleton();
+      return;
+    }
+    console.warn('Could not load the word library:', error);
+    showError(
+      'The word list could not be loaded. This usually means the page could not ' +
+        'reach its own files — check your connection and try again.'
+    );
+  });
+}
+
+document.getElementById('error-retry').addEventListener('click', startLoad);
+
+startLoad();
 
 /**
  * One handler for the board. It reads only the display model on the event, never
@@ -86,6 +135,8 @@ function wireRenderers() {
     setStrikes(current.partsVisible);
     setPhase(current.status);
     playAgain.hidden = current.status === 'playing';
+    // The first start is what ends the loading state.
+    if (event.kind === 'start') hideSkeleton();
   }, 'board');
 
   // A second subscription, to prove the hub fans one event out to independent
@@ -132,10 +183,15 @@ function setPhase(status) {
   document.body.dataset.phase = status;
 }
 
+// Returns the promise so the console wrapper can await a real new round rather
+// than reading the one still on screen.
 function startRound() {
-  game
+  return game
     .start()
-    .then((current) => emit({ kind: 'start', current }))
+    .then((current) => {
+      emit({ kind: 'start', current });
+      return current;
+    })
     .catch((error) => console.error('Could not start a round:', error));
 }
 
@@ -225,14 +281,18 @@ attachReset(store.resetStats);
 paintStats();
 paintPips(0);
 
-// __hangman is the game itself, so __hangman.guess('e') repaints the board exactly
-// as a click does; __hangmanInfo carries the constants.
-window.__hangman = game && {
-  ...game,
-  guess: submitGuess,
-  start: () => game.start().then((current) => {
-    emit({ kind: 'start', current });
-    return current;
-  }),
-};
+// Assigned once a game exists, not at module scope: startLoad() is not awaited, so
+// `game` is still null when the rest of this file finishes running. Binding it
+// eagerly left __hangman null on a page that was otherwise playable.
+function exposeToConsole() {
+  window.__hangman = {
+    ...game,
+    // Through submitGuess so a console guess emits like any other and the board
+    // repaints; guessing the raw game would move the state and paint nothing.
+    guess: submitGuess,
+    // The same path the Play again button takes, so it repaints and returns the
+    // round that was just drawn rather than the one being replaced.
+    start: startRound,
+  };
+}
 window.__hangmanInfo = { MAX_STRIKES, STRIKE_PARTS };
