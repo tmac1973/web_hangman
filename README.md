@@ -107,9 +107,13 @@ The design constraints worth knowing before contributing are in
 ## Status
 
 Built in the twelve phases under `plan/web-hangman/`. Done so far: Phase 01, the
-page skeleton, DOM contract and design tokens; and the Phase 02 pipeline — the
-seed, validator and generator. The 4,000 word entries themselves are still being
-authored, so the data checks skip rather than fail until that is complete.
+page skeleton, DOM contract and design tokens; the Phase 02 pipeline — seed,
+validator and generator; and Phase 03, the game engine — state machine, word
+picker and strike model, with no DOM anywhere in it.
+
+The 4,000 word entries are still being authored, so `src/data/index.js` is a
+committed empty stub, the page warns that there is no library yet, and the data
+checks skip rather than fail. Nothing is drawn on screen until Phase 04.
 
 ## Licence
 
