@@ -42,7 +42,10 @@ the long pole; it starts early and runs in parallel with the phases around it.
 
 - **The seed is one named, licensed file.** `data/seed/en_50k.txt`, the
   50,000 most frequent English words from `hermitdave/FrequencyWords` (derived
-  from the Google Books n-gram corpus), **CC-BY-SA-4.0**. It is vendored so the
+  from the Google Books n-gram corpus), **CC-BY-SA-4.0**. Of the top 5,000 ranks,
+  4,720 survive the a–z, length and blocklist filters, so the whole 4,000-word
+  library can be drawn from words that are common by construction — no need to
+  dig into the rare tail. It is vendored so the
   pipeline runs offline and is reproducible, and `data/seed/ATTRIBUTION.md`
   records the source URL, licence, the commit fetched and the date. Frequency
   ranking gives us common words by construction; we do the categorising by hand.
@@ -56,8 +59,9 @@ the long pole; it starts early and runs in parallel with the phases around it.
 
 ## Tasks
 
-1. Vendor the seed: `data/seed/en_50k.txt` (tab-separated `word<TAB>count`,
-   ranked) and `data/seed/ATTRIBUTION.md` with the source URL, a link to the
+1. Vendor the seed: `data/seed/en_50k.txt` (**space**-separated `word count`,
+   ranked — verified against the file, not tab-separated as first assumed) and
+   `data/seed/ATTRIBUTION.md` with the source URL, a link to the
    CC-BY-SA-4.0 licence, the commit SHA and the fetch date. Add a
    `## Data licence` section to `README.md` carrying that attribution, as the
    licence requires.
@@ -146,3 +150,43 @@ the long pole; it starts early and runs in parallel with the phases around it.
 
 The picker that draws a word (Phase 03), anything that renders a word (Phases 05,
 11), and the category hint UI (Phase 07).
+
+## Implementation notes
+
+Deviations from this plan found while building it, recorded here so the file
+stays the authority.
+
+- **The seed is space-separated, not tab-separated.** Verified against the file:
+  every line is `word count` with a single space. `seed-draft.mjs` splits on
+  `/\s+/` and fails loudly if a line does not yield exactly two fields, so a
+  format change cannot pass silently.
+- **`data/categories.json` is an object**, `{ "$comment", "categories": [...] }`,
+  not a bare array, so the file can explain itself. Consumers read `.categories`.
+- **The blocklist rule changed.** This plan said to drop capitalised-in-prose
+  tokens, one- and two-character words, and a curated set of slurs. In practice
+  that over-filters: it removes common verbs and adjectives that make good
+  answers. What is actually excluded is **function words only** — articles,
+  pronouns, prepositions, conjunctions, auxiliaries, demonstratives, numerals —
+  because those name nothing and cannot belong to a category. Length filtering
+  already removes one- and two-character tokens. The file rejects duplicate
+  entries.
+- **`LOADED_COUNT` is a live binding** (`export let`, incremented inside the
+  memoised loader) rather than a counter object, and `resetLoadCounter()` also
+  clears the import cache. Without clearing the cache a second test run would
+  report zero loads and the laziness check would prove nothing.
+- **`build-data.mjs` gained `--data-dir` and `--out-dir`** so the test suite can
+  build a fixture library without touching the real one. Without them the
+  generator had no coverage at all.
+- **`test.skipIf` does not exist** in Node 22 or 26. Conditional skips use
+  `t.skip()` inside the test body, which returns `undefined` — a guard written as
+  `if (skip(t)) return` never fires.
+- **The CI data guard keys on the library, not the script.** Checking for
+  `scripts/build-data.mjs` would have turned the Word data job red the moment
+  this phase landed, because the tooling arrives long before the 4,000 entries.
+  It now counts `data/words/*.json` against the number of categories.
+- **The import-resolution test needed two exemptions** — imports resolving into
+  `src/data/` before the library exists, and specifiers containing `${ }`, which
+  are emitted code rather than static references. Both are path- and shape-based,
+  and the first retires itself once `src/data/index.js` exists.
+- **The library is not yet authored**, so three tests skip. Phase 02 is complete
+  when they run and pass.

@@ -2,7 +2,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync, readdirSync, statSync, existsSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
-import { dirname, join, relative, resolve } from 'node:path';
+import { dirname, join, relative, resolve, sep } from 'node:path';
 
 // The project's two structural rules: no dependencies at all, and no import that
 // points at a file that does not exist. Both are cheap to check and both are the
@@ -20,7 +20,9 @@ function walk(dir, acc = []) {
   return acc;
 }
 
-const sources = walk(join(root, 'src')).concat(walk(join(root, 'test')));
+const sources = walk(join(root, 'src'))
+  .concat(walk(join(root, 'scripts')))
+  .concat(walk(join(root, 'test')));
 const pkg = JSON.parse(readFileSync(join(root, 'package.json'), 'utf8'));
 
 test('the source tree is not empty', () => {
@@ -33,6 +35,15 @@ test('there are no dependencies, dev or otherwise', () => {
   }
 });
 
+// src/data/ is generated from data/words/, which is authored by hand over the
+// whole of Phase 02. Until that lands the generated modules legitimately do not
+// exist, so imports that resolve into that directory are skipped — and once the
+// library exists this check applies to them like any other. The test is on the
+// resolved path, not the specifier text, so it covers both '../src/data/index.js'
+// from a test and '../data/index.js' from src/game/.
+const generatedDir = join(root, 'src', 'data') + sep;
+const libraryReady = existsSync(join(root, 'src/data/index.js'));
+
 test('every relative import resolves to a file that exists', () => {
   const broken = [];
   for (const file of sources) {
@@ -44,7 +55,12 @@ test('every relative import resolves to a file that exists', () => {
     ];
     for (const pattern of patterns) {
       for (const match of text.matchAll(pattern)) {
+        // A specifier containing ${ } is built at runtime — build-data.mjs emits
+        // dynamic imports of that shape. Those are not static references, and the
+        // emitted registry is covered by test/build-data.test.mjs instead.
+        if (match[1].includes('${')) continue;
         const target = resolve(dirname(file), match[1]);
+        if (!libraryReady && target.startsWith(generatedDir)) continue;
         const candidates = [target, `${target}.js`, `${target}.mjs`, join(target, 'index.js')];
         if (!candidates.some(existsSync)) {
           broken.push(`${relative(root, file)} -> ${match[1]}`);

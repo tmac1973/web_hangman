@@ -20,5 +20,9 @@ Thumbs.db
 .idea/
 *.swp
 
+# Generated authoring scratch: the filtered candidate pool, derived from the
+# committed seed and blocklist by `npm run seed`.
+data/_unsorted.json
+
 # Tool scratch
 .playwright-mcp/

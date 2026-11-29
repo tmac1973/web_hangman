@@ -80,12 +80,14 @@ jobs:
 
       - name: Check the generated data is current
         run: |
-          # Phase 02 adds scripts/build-data.mjs. Until then this reports a skip
-          # rather than a pass, so the job exists from the start and does not need
-          # revisiting when the data pipeline lands.
-          if [ -f scripts/build-data.mjs ]; then
+          # The library is authored by hand across Phase 02, so this job stays
+          # green until data/words/ is complete, then becomes strict. The guard is
+          # the library itself, not whether the script exists.
+          have=$(ls data/words/*.json 2>/dev/null | wc -l)
+          want=$(node -e "console.log(JSON.parse(require('fs').readFileSync('data/categories.json','utf8')).categories.length)")
+          if [ "$have" -ge "$want" ]; then
             npm run data -- --check
           else
-            echo "scripts/build-data.mjs not present yet (Phase 02) — skipping"
-            echo "Skipped the data check: Phase 02 has not landed yet." >> "$GITHUB_STEP_SUMMARY"
+            echo "The word library is still being authored: $have of $want categories."
+            echo "Skipped the data check: \`data/words/\` has $have of $want categories." >> "$GITHUB_STEP_SUMMARY"
           fi

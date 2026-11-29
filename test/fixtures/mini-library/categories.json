@@ -1,0 +1,6 @@
+{
+  "categories": [
+    { "slug": "animals", "name": "Animals", "target": 2 },
+    { "slug": "birds", "name": "Birds", "target": 1 }
+  ]
+}
