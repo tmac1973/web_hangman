@@ -99,6 +99,35 @@ test('no literal length outside the token block, except breakpoints', () => {
   assert.deepEqual(offenders, [], `literal px outside tokens:\n${offenders.join('\n')}`);
 });
 
+test('no selector redeclares a property an earlier rule already set', () => {
+  // Rules accrete as phases append their own section. A later rule for the same
+  // selector is fine when it adds properties; when it repeats one, the later
+  // value wins silently and the earlier intent is lost.
+  const blocks = [...css.matchAll(/^([.#a-zA-Z][^{}@\n]*)\{([^}]*)\}$/gm)];
+  const seen = new Map();
+  const clashes = [];
+
+  for (const [, selector, body] of blocks) {
+    const props = [...body.matchAll(/^\s*([a-z-]+)\s*:/gm)].map((m) => m[1]);
+    for (const prop of props) {
+      const key = `${selector.trim()} { ${prop}`;
+      if (seen.has(key)) clashes.push(`${key}:}`);
+      else seen.set(key, true);
+    }
+  }
+
+  assert.deepEqual(clashes, [], `redeclared properties:\n${clashes.join('\n')}`);
+});
+
+test('reduced motion zeroes both duration and delay', () => {
+  // Transitions that carry a transition-delay would still stagger under reduced
+  // motion if only the duration were cleared.
+  const block = css.match(/@media \(prefers-reduced-motion: reduce\)[\s\S]*?\n\}/)?.[0] ?? '';
+  assert.match(block, /transition-duration:\s*0(\.01)?m?s\s*!important/);
+  assert.match(block, /transition-delay:\s*0m?s\s*!important/);
+  assert.match(block, /animation-duration:[\s\S]*!important/);
+});
+
 test('every token used is declared', () => {
   const declared = new Set(
     [...css.matchAll(/(--[a-z0-9-]+)\s*:/g)].map((m) => m[1])

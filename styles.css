@@ -350,6 +350,76 @@ body {
   }
 }
 
+/* ------------------------------------------------------------------ word */
+
+.tiles {
+  /* --n is the word length, set by render/word.js; the base keeps the maths
+     defined before a round exists. */
+  --n: 1;
+  --tile-size: min(var(--tile-w),
+    calc((100% - (var(--n) - 1) * var(--s-2) - var(--s-2)) / var(--n)));
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--s-2);
+  min-height: var(--tile-h);
+}
+
+.tile {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: var(--tile-size);
+  height: var(--tile-h);
+  border-bottom: var(--hair) solid var(--rule);
+}
+
+.glyph {
+  font: 500 var(--fs-blank)/1 var(--font-mono);
+  color: var(--ink);
+  opacity: 0;
+  transform: translateY(calc(-1 * var(--s-2)));
+  transition: opacity var(--t-med) var(--ease-spring),
+    transform var(--t-med) var(--ease-spring);
+}
+
+.tile[data-shown="true"] .glyph {
+  opacity: 1;
+  transform: none;
+}
+
+/* The end-of-round reveal is styling only; the tile is never rebuilt. Hidden
+   tiles take the reveal colour, guessed ones keep the accent. */
+.tile[data-revealed="lose"] {
+  border-bottom-color: var(--danger);
+}
+
+.tile[data-revealed="lose"] .glyph {
+  opacity: 1;
+  transform: none;
+  color: var(--danger);
+}
+
+.tile[data-revealed="win"] .glyph {
+  opacity: 1;
+  transform: none;
+  color: var(--accent);
+}
+
+.meta {
+  min-height: 1.5em;
+  font-size: var(--fs-title);
+  color: var(--ink-soft);
+  opacity: 0;
+  transform: translateY(var(--s-1));
+  transition: opacity var(--t-med) var(--ease-out-soft) var(--t-med),
+    transform var(--t-med) var(--ease-out-soft) var(--t-med);
+}
+
+.meta[data-visible] {
+  opacity: 1;
+  transform: none;
+}
+
 .hint {
   justify-self: start;
   padding: var(--s-1) var(--s-3);
@@ -360,19 +430,6 @@ body {
   color: var(--ink-soft);
   border: var(--hair) solid var(--rule);
   border-radius: var(--pill);
-}
-
-.tiles {
-  display: flex;
-  flex-wrap: wrap;
-  gap: var(--s-2);
-  min-height: var(--tile-h);
-}
-
-.meta {
-  min-height: 1.5em;
-  font-size: var(--fs-title);
-  color: var(--ink-soft);
 }
 
 .btn {
