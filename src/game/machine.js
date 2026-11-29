@@ -78,7 +78,7 @@ export function createGame({ index, rng = Math.random, drawWord = defaultDrawWor
     // two conditions are mutually exclusive in practice; lost is checked first
     // so the ordering is never a question.
     if (round.strikesMade >= MAX_STRIKES) round.status = 'lost';
-    else if (remainingLetters(round) === 0) round.status = 'won';
+    else if (round.guessed.size === round.word.length) round.status = 'won';
 
     return { outcome, letter, positions, current: current() };
   }
