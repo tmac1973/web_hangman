@@ -1,0 +1,11 @@
+{
+  "name": "web-hangman",
+  "version": "0.0.0",
+  "description": "A single-page hangman game with SVG art and a curated 4,000-word library.",
+  "type": "module",
+  "private": true,
+  "scripts": {
+    "serve": "python3 -m http.server",
+    "test": "node --test test/"
+  }
+}

@@ -133,8 +133,9 @@ the long pole; it starts early and runs in parallel with the phases around it.
   categories and repeats no word more than twice. This needs the Phase 03 picker,
   so it is asserted in `test/picker.test.mjs` and re-checked here against the
   final data.
-- `src/data/index.js` contains no `fetch`, and the whole `src/` tree works from
-  `file://`.
+- `src/data/index.js` contains no `fetch`, so nothing is requested at play time.
+  (The page is served over HTTP from here on: ES modules will not load from a
+  `file://` origin.)
 - Importing `src/data/index.js` and drawing one word loads exactly one category
   module, asserted with `LOADED_COUNT` — the only consumer of that export is
   `test/data.test.mjs`; nothing in `src/` imports it.
