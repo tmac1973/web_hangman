@@ -86,7 +86,6 @@
   { "w": "cisticola", "g": "a tiny bird rising and tumbling over tall grass" },
   { "w": "antbird", "g": "a dull forest bird probing leaf litter in flocks" },
   { "w": "antwren", "g": "a tiny insect chaser following army ant swarms" },
-  { "w": "antshrike", "g": "a bold black-and-white bird of Neotropical thickets" },
   { "w": "tapaculo", "g": "a secretive tail-cocked bird of Andean scrub" },
   { "w": "ovenbird", "g": "a South American bird building a domed grass nest" },
   { "w": "gnateater", "g": "a short-tailed bird turning leaves on the forest floor" },
@@ -108,7 +107,6 @@
   { "w": "thornbill", "g": "a tiny Australian insect hawker with spine-edged wings" },
   { "w": "gerygone", "g": "a small Australian songster with a mournful slow tune" },
   { "w": "whistler", "g": "an Australian songster pouring out liquid whistles" },
-  { "w": "shrikethrush", "g": "a spotted Australian bird of open woodland" },
   { "w": "bronzewing", "g": "a grey Australian bird with bronze wing patches" },
   { "w": "butcherbird", "g": "an Australian songster impaling prey on thorns" },
   { "w": "currawong", "g": "a heavy grey songster giving a metallic chank" },
@@ -117,9 +115,7 @@
   { "w": "lyrebird", "g": "an Australian mimic with a harp-shaped tail" },
   { "w": "bowerbird", "g": "an Australian bird decorating an aisle with blue things" },
   { "w": "megapode", "g": "a mound builder hatching eggs in rotting vegetation" },
-  { "w": "malleefowl", "g": "a shy Australian mound builder of dry scrub" },
   { "w": "scrubfowl", "g": "a bush turkey tending a huge leaf heap" },
-  { "w": "brushturkey", "g": "a dark Australian bird raking leaf litter" },
   { "w": "nativehen", "g": "a bold red-shielded Australian bird of tall grass" },
   { "w": "bustardquail", "g": "a tiny Australian bird running fast across spinifex" },
   { "w": "quailthrush", "g": "an Australian ground bird with a strong down-curved bill" },
@@ -168,5 +164,9 @@
   { "w": "munia", "g": "a brown grass finch with a thick pale bill" },
   { "w": "mannikin", "g": "a glossy black bird spotted along the flanks" },
   { "w": "paradisebird", "g": "a plumed rainforest bird dancing on a cleared log" },
-  { "w": "parotia", "g": "a small green bird with wire-like tail streamers" }
+  { "w": "parotia", "g": "a small green bird with wire-like tail streamers" },
+  { "w": "broadbill", "g": "a short wide-billed bird of tropical forests" },
+  { "w": "flycatcher", "g": "a small bird that snaps insects from the air" },
+  { "w": "chat", "g": "a perching songbird that faces intruders head-on" },
+  { "w": "martin", "g": "a fork-tailed aerial insect eater that nests under eaves" }
 ]

@@ -1,5 +1,4 @@
 [
-  { "w": "teakettle", "g": "a lidded vessel for boiling water" },
   { "w": "zester", "g": "fine blade that shaves citrus skin away" },
   { "w": "reamer", "g": "ridged cone you twist into a lemon half" },
   { "w": "mandoline", "g": "sloped adjustable blade for paper-thin slices" },
@@ -168,5 +167,6 @@
   { "w": "dial", "g": "round control setting the temperature" },
   { "w": "spout", "g": "projecting lip pouring liquid out" },
   { "w": "vessel", "g": "a container holding food or drink" },
-  { "w": "container", "g": "anything storing food in a cupboard" }
+  { "w": "container", "g": "anything storing food in a cupboard" },
+  { "w": "tamper", "g": "a flat weight for pressing grounds into a basket" }
 ]
