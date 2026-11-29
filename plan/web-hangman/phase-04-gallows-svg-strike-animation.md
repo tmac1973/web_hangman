@@ -101,3 +101,25 @@ judged by.
 
 Win/lose flourishes (Phase 11), word rendering (Phase 05), and the header strike
 pips, which read the same result but are built in Phase 10.
+
+## Implementation notes
+
+- **The reveal is six 0/1 custom properties, not a selector matrix.** The plan
+  implied one rule per strikes value per part — 21 selectors, and easy to get
+  non-cumulative. Instead each `data-strikes` value sets `--r1…--r6`, and each
+  part has one rule reading its own switch. Cumulative by construction.
+- **A default `opacity: 0` on part children breaks everything silently.** Written
+  as `#gallows g[data-part] > *` it out-specifies `#part-head > *`, so the figure
+  stayed invisible at all six strikes. Fixed by giving the switches a base value on
+  `#gallows` and removing the default entirely, so visibility has exactly one
+  source. `test/gallows.test.mjs` now fails on any rule that hides a part by
+  default.
+- **Verifying a transition needs the transition to finish.** `getComputedStyle`
+  returns the in-flight value, so reading opacity 50ms into a 120ms transition
+  reports ~0.4 and looks like a broken reveal. Wait out `--t-slow` plus the
+  stagger before asserting.
+- **`pathLength="1"` is what makes the draw-in measurable-free** — asserted for
+  every non-eye shape, since a missing one leaves that part solid instead of
+  drawn.
+- **`main.js` wraps `game.guess` to repaint** until Phase 05's subscription hub
+  replaces it. That wrapper is the thing Phase 05 deletes.

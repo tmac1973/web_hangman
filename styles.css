@@ -260,6 +260,96 @@ body {
   max-width: 100%;
 }
 
+/* --------------------------------------------------------------- gallows */
+
+/* Every animated path has pathLength="1", so the draw-in is a dashoffset from 1
+   to 0 with no measured lengths and no runtime getTotalLength(). */
+.gallows-frame path {
+  stroke: var(--ink);
+}
+
+.gallows-rope {
+  stroke: var(--ink-soft);
+}
+
+#gallows path,
+#gallows circle {
+  fill: none;
+  stroke-width: var(--stroke-w);
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.figure {
+  stroke: var(--ink-soft);
+}
+
+.eye {
+  fill: var(--ink-soft);
+  stroke: none;
+}
+
+/* Each data-strikes value sets six 0/1 switches, so a part's visibility is
+   declared once instead of repeated across every strikes value. Cumulative by
+   construction: strikes n turns on switches 1..n. The base rule means the
+   switches are defined even if data-strikes is missing, so no later rule has to
+   override a default to hide a part. */
+#gallows { --r1: 0; --r2: 0; --r3: 0; --r4: 0; --r5: 0; --r6: 0; }
+#gallows[data-strikes="0"] { --r1: 0; --r2: 0; --r3: 0; --r4: 0; --r5: 0; --r6: 0; }
+#gallows[data-strikes="1"] { --r1: 1; --r2: 0; --r3: 0; --r4: 0; --r5: 0; --r6: 0; }
+#gallows[data-strikes="2"] { --r1: 1; --r2: 1; --r3: 0; --r4: 0; --r5: 0; --r6: 0; }
+#gallows[data-strikes="3"] { --r1: 1; --r2: 1; --r3: 1; --r4: 0; --r5: 0; --r6: 0; }
+#gallows[data-strikes="4"] { --r1: 1; --r2: 1; --r3: 1; --r4: 1; --r5: 0; --r6: 0; }
+#gallows[data-strikes="5"] { --r1: 1; --r2: 1; --r3: 1; --r4: 1; --r5: 1; --r6: 0; }
+#gallows[data-strikes="6"] { --r1: 1; --r2: 1; --r3: 1; --r4: 1; --r5: 1; --r6: 1; }
+
+/* Geometry and motion only. Visibility belongs entirely to the --r switches
+   below, so there is no default to out-specify and no cascade contest. */
+#gallows g[data-part] > * {
+  stroke-dasharray: 1;
+  transition: stroke-dashoffset var(--t-slow) var(--ease-out-soft),
+    opacity var(--t-fast) linear;
+}
+
+/* The second shape of a limb lags, so an arm draws as one gesture. */
+#gallows g[data-part] > .second {
+  transition-delay: var(--stagger);
+}
+
+/* Visibility comes only from these six rules. A default `opacity: 0` elsewhere
+   would win the cascade against them, so there is deliberately none. */
+#gallows #part-head > * { opacity: var(--r1); stroke-dashoffset: calc(1 - var(--r1)); }
+#gallows #part-torso > * { opacity: var(--r2); stroke-dashoffset: calc(1 - var(--r2)); }
+#gallows #part-arm-left > * { opacity: var(--r3); stroke-dashoffset: calc(1 - var(--r3)); }
+#gallows #part-arm-right > * { opacity: var(--r4); stroke-dashoffset: calc(1 - var(--r4)); }
+#gallows #part-leg-left > * { opacity: var(--r5); stroke-dashoffset: calc(1 - var(--r5)); }
+#gallows #part-leg-right > * { opacity: var(--r6); stroke-dashoffset: calc(1 - var(--r6)); }
+
+/* The final strike is the losing moment, so it is the one part in --danger. */
+#gallows[data-strikes="6"] #part-leg-right > path {
+  stroke: var(--danger);
+}
+
+/* Tension: the only idle motion in the app. Phase 11 layers its lose flourish on
+   top of this rather than competing with it. */
+@media (prefers-reduced-motion: no-preference) {
+  #gallows[data-strikes="4"] .figure,
+  #gallows[data-strikes="5"] .figure,
+  #gallows[data-strikes="6"] .figure {
+    transform-origin: 176px 50px;
+    animation: sway 2s var(--ease-in-out-soft) infinite alternate;
+  }
+
+  @keyframes sway {
+    from {
+      transform: rotate(-1.2deg);
+    }
+    to {
+      transform: rotate(1.2deg);
+    }
+  }
+}
+
 .hint {
   justify-self: start;
   padding: var(--s-1) var(--s-3);
