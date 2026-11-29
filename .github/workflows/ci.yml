@@ -1,0 +1,64 @@
+name: CI
+
+on:
+  pull_request:
+    branches: [main]
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  test:
+    name: Syntax and tests
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+
+      - name: Install nothing
+        run: |
+          # This project has no dependencies. If a lockfile or node_modules ever
+          # appears, that rule has been broken.
+          if [ -f package-lock.json ] || [ -d node_modules ]; then
+            echo "::error::A dependency appeared. This project must build with none."
+            exit 1
+          fi
+          echo "node $(node --version), npm $(npm --version)"
+
+      - name: Parse every source file
+        run: |
+          status=0
+          while IFS= read -r file; do
+            if ! node --check "$file" 2>/tmp/syntax.err; then
+              echo "::error file=${file}::$(head -1 /tmp/syntax.err)"
+              status=1
+            fi
+          done < <(find src scripts test -type f \( -name '*.js' -o -name '*.mjs' \) 2>/dev/null)
+          echo "checked $(find src scripts test -type f \( -name '*.js' -o -name '*.mjs' \) 2>/dev/null | wc -l) files"
+          exit $status
+
+      - name: Run the test suite
+        run: npm test
+
+      - name: Check the page structure
+        run: node scripts/check-page.mjs
+
+      - name: Check the word data is current
+        run: |
+          # Phase 02 adds scripts/build-data.mjs. Until then this skips, so the
+          # workflow does not need revisiting when the data pipeline lands.
+          if [ -f scripts/build-data.mjs ]; then
+            npm run data -- --check
+          else
+            echo "scripts/build-data.mjs not present yet (Phase 02) — skipping"
+          fi
