@@ -101,3 +101,31 @@ run these after `npm run data`.
       but the automation browser cannot report `prefers-reduced-motion: reduce`,
       so confirm it by hand.
 - [ ] Tiles are not in the tab order and are not read aloud individually.
+
+## Keyboard (Phase 06)
+
+- [ ] Tab reaches all 26 keys in QWERTY reading order and then Play again, with a
+      visible focus ring at every stop.
+- [ ] Enter and Space activate the focused key, and do so exactly once.
+- [ ] Type a letter with the page unfocused: the key responds as if clicked.
+- [ ] **Click a key, then type another letter without clicking anything else** —
+      the typed letter must still register. This is the case a naive focus guard
+      breaks, because the click leaves focus on the key.
+- [ ] Hold a letter down: one guess, not one per repeat.
+- [ ] Shift, Ctrl, Alt, Meta, Tab, Escape, F1, arrows, digits and punctuation do
+      nothing to the game. Ctrl+A and Cmd+A are untouched.
+- [ ] Type into a text field if one ever exists; the game must not steal the key.
+- [ ] After a round ends every key is disabled and no letter registers; after Play
+      again every key is back to idle with no state or flash.
+- [ ] A missed key keeps its letter fully legible — never faded — with the
+      diagonal strike as the only marker. Check it against both `--panel` and in
+      dark mode.
+- [ ] Hit targets: keys are square at every width and never below 24px. At 360px
+      they are ~29px and on desktop 52px; 44px is reached at about 540px. Ten
+      44px keys would need 476px, so this is the agreed compromise — see the
+      hit-target note in the phase file.
+- [ ] At 360px there is no horizontal scroll from the keyboard.
+- [ ] The press flash moves the key down about 2px for a moment; under reduced
+      motion it does not move at all.
+- [ ] A screen reader reads the region as "Letter keys" and each key as
+      "letter Q", not a bare "Q".

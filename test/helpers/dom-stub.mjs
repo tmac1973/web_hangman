@@ -20,8 +20,44 @@ class El {
   getAttribute(k) { return this.attrs.has(k) ? this.attrs.get(k) : null; }
   set textContent(v) { this._text = String(v); this.children = []; }
   get textContent() { return this._text || this.children.map((c) => c.textContent).join(''); }
-  append(...els) { this.children.push(...els); }
-  replaceChildren(...els) { this.children = els; }
+  append(...els) {
+    for (const el of els) el.parentNode = this;
+    this.children.push(...els);
+  }
+  replaceChildren(...els) {
+    for (const el of els) el.parentNode = this;
+    this.children = els;
+  }
+  addEventListener(type, fn) {
+    (this.listeners ||= new Map()).set(type, fn);
+  }
+  removeEventListener(type) {
+    this.listeners?.delete(type);
+  }
+  dispatch(event) {
+    // A synthetic event still has to look like one: the handlers call
+    // preventDefault and read target.
+    event.target ||= this;
+    event.preventDefault ||= () => {
+      event.defaultPrevented = true;
+    };
+    event.stopPropagation ||= () => {};
+    this.listeners?.get(event.type)?.(event);
+    return event;
+  }
+  // Enough selector support for the one place keyboard.js uses closest: a
+  // comma-separated list of tag names and [attribute] tests.
+  closest(selector) {
+    const parts = selector.split(',').map((s) => s.trim());
+    const hit = (el) =>
+      parts.some((p) =>
+        p.startsWith('[')
+          ? el.attrs.has(p.slice(1, -1))
+          : el.tagName === p.toUpperCase()
+      );
+    for (let el = this; el; el = el.parentNode) if (hit(el)) return el;
+    return null;
+  }
   querySelectorAll(sel) {
     const cls = sel.startsWith('.') ? sel.slice(1) : null;
     const out = [];
@@ -56,12 +92,23 @@ for (const id of [
 byId.get('word-tiles').setAttribute('aria-hidden', 'true');
 byId.get('gallows').dataset.strikes = '0';
 
+
 globalThis.document = {
   getElementById: (id) => byId.get(id) ?? null,
   createElement: (tag) => new El(tag),
   body: new El('body'),
+  documentElement: new El('html'),
 };
 
 globalThis.document.body.dataset = {};
+
+// The tokens keyboard.js reads at runtime. A real getComputedStyle would need a
+// style engine; this is the same values :root declares.
+const TOKENS = { '--t-fast': '120ms' };
+globalThis.getComputedStyle = () => ({
+  getPropertyValue: (name) => TOKENS[name] ?? '',
+});
+
+globalThis.window = new El('window');
 
 export { El };

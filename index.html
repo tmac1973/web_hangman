@@ -90,9 +90,8 @@
 
   <section class="panel panel--keyboard" aria-labelledby="keyboard-label">
     <h2 id="keyboard-label" class="label">Guess a letter</h2>
-    <div id="keyboard" class="keyboard">
-      <!-- Filled by Phase 06: 26 buttons in three QWERTY rows. -->
-      <p class="placeholder">Q W E R T Y U I O P</p>
+    <div id="keyboard" class="keyboard" role="group" aria-label="Letter keys">
+      <!-- Filled by src/render/keyboard.js: 26 buttons in QWERTY rows. -->
     </div>
   </section>
 </main>
