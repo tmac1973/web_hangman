@@ -74,6 +74,18 @@ background they sit on and all meet WCAG 2.2 AA.
 | `--accent` | `#2f6f4f` | `#57b98a` | correct letters, focus ring, hit keys | 5.5:1 / 7.6:1 |
 | `--danger` | `#b4402f` | `#e2685a` | sixth part, lost reveal | 5.2:1 / 5.5:1 |
 
+One more pair the table did not list, added by the Phase 08 audit: **text painted
+on the accent fill** (`--panel` on `--accent`) is **5.99:1 light, 6.98:1 dark** —
+buttons, the skip link, a hit key. It passes because `--panel` inverts with the
+scheme. A fixed colour does not work for this pair: `--accent` is dark in the
+light scheme (luminance 0.13) and bright in the dark one (0.39), so no single
+value clears 4.5:1 against both.
+
+`test/contrast.test.mjs` computes every ratio above from the tokens with the WCAG
+2.2 formula, so the table cannot drift out of date silently. It also fails any rule
+that dims text with a fractional `opacity`, which composites with the background
+and quietly breaks the ratio the token appears to satisfy.
+
 Ratios are measured against `--paper` in each scheme and all clear WCAG 2.2 AA
 (4.5:1 text, 3:1 non-text).
 

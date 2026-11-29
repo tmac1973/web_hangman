@@ -19,6 +19,7 @@ import {
 } from './render/keyboard.js';
 import { getMode, toggleMode, subscribe as onModeChange } from './state/mode.js';
 import { paintHint } from './render/hint.js';
+import { sentenceFor, announce } from './render/announce.js';
 
 document.body.dataset.phase = 'loading';
 
@@ -86,6 +87,10 @@ function wireRenderers() {
   // needs both streams. main.js is where the two meet.
   subscribe((event) => paintHint(getMode(), event.current), 'hint');
   onModeChange((mode) => paintHint(mode, game ? game.current() : null));
+
+  // Registered last on purpose: the sentence describes the board the other
+  // handlers have just painted.
+  subscribe((event) => announce(sentenceFor(event, getMode())), 'announce');
 }
 
 function setPhase(status) {
@@ -125,6 +130,23 @@ function syncModeButton(mode) {
     hard ? 'Hard mode, on. Starts a new word.' : 'Hard mode, off. Starts a new word.'
   );
 }
+
+// A bare href="#keyboard" only moves the sequential focus navigation starting
+// point, because the region is a div. Focusing the first key is what a keyboard
+// player actually wants.
+const keyboardRegion = document.getElementById('keyboard');
+
+document.getElementById('skip-keyboard').addEventListener('click', (event) => {
+  event.preventDefault();
+  // The first live key is the useful target. When the round has ended every key
+  // is disabled and cannot take focus, so the region itself is the fallback —
+  // without it the skip link silently does nothing exactly when a player has
+  // least idea where they are.
+  const first = keyboardRegion.querySelector('.key:not(:disabled)') ?? keyboardRegion;
+  first.focus();
+  // Keep the hash in sync so the link still does something without JS.
+  history.replaceState(null, '', '#keyboard');
+});
 
 modeToggle.addEventListener('click', () => {
   const changed = toggleMode();

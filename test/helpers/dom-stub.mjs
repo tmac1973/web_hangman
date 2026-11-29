@@ -90,6 +90,8 @@ for (const id of [
 }
 
 byId.get('word-tiles').setAttribute('aria-hidden', 'true');
+byId.get('live').setAttribute('aria-live', 'polite');
+byId.get('live').setAttribute('role', 'status');
 byId.get('gallows').dataset.strikes = '0';
 
 
