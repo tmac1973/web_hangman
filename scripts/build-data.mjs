@@ -124,10 +124,14 @@ ${loaderLines}
 // ---- write or compare ----------------------------------------------------
 
 if (check) {
+  const label = (path) => {
+    const rel = relative(root, path);
+    return rel.startsWith('..') ? path : rel;
+  };
   const stale = [];
   for (const [path, content] of files) {
-    if (!existsSync(path)) stale.push(relative(root, path) + ' is missing');
-    else if (readFileSync(path, 'utf8') !== content) stale.push(relative(root, path) + ' is out of date');
+    if (!existsSync(path)) stale.push(`${label(path)} is missing`);
+    else if (readFileSync(path, 'utf8') !== content) stale.push(`${label(path)} is out of date`);
   }
   const extra = existsSync(catDir)
     ? readdirSync(catDir)

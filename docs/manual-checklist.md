@@ -43,3 +43,23 @@ in `test/data.test.mjs` start running.
       a clean checkout.
 - [ ] `data/seed/ATTRIBUTION.md` still matches the file actually vendored —
       same source, same commit, same licence.
+
+## Game engine (Phase 03)
+
+Nothing to look at yet — the engine has no interface. These are console checks.
+Serve with `npm run serve` and open the page; `window.__hangman` is the game, and
+is `null` until the library is generated.
+
+- [ ] The page loads with **no console errors**. A warning about the missing word
+      library is expected until `npm run data` succeeds.
+- [ ] After `npm run data`, `__hangman.current().word` is a real word and
+      `__hangman.current().masked` has one entry per character.
+- [ ] `__hangman.guess('e')` returns `outcome: 'hit'` with 1-based positions that
+      match where the letter appears.
+- [ ] `__hangman.guess('1')` throws a `TypeError` and costs no strike.
+- [ ] Guessing the same letter twice returns `repeat` and changes nothing.
+- [ ] Six wrong letters give `status: 'lost'` and `partsVisible: 6`.
+- [ ] `__hangmanInfo.STRIKE_PARTS` reads head, torso, arm-left, arm-right,
+      leg-left, leg-right — the order Phase 04 must draw in.
+- [ ] Nothing in `src/game/` touches `document` or `window`
+      (`grep -n "document\|window" src/game/*.js` is empty).

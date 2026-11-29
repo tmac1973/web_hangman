@@ -136,3 +136,36 @@ and `guess(letter)` returns
 
 Any DOM rendering, the keyboard, sound, stats, and the mode toggle. The machine
 exposes `name` (the category name) and decides nothing about showing it.
+
+## Implementation notes
+
+- **`current()` must never reveal by status.** The first draft set
+  `shown = guessed.has(letter) || status !== 'playing'`, which is wrong: Phase 05
+  reveals the answer by *styling* the tiles that are still hidden, so a model that
+  pre-reveals them leaves the renderer nothing to reveal. `shown` tracks guesses
+  only. `test/machine.test.mjs` asserts this directly.
+- **`guessed` is returned as a copy.** A renderer that mutated the set would
+  change the game without costing a strike. Asserted.
+- **Guessing before the first draw resolves returns `ignored`, not an error.**
+  `main.js` calls `start()` without awaiting, so a fast keystroke can reach
+  `guess()` while there is no word. This is the same outcome a finished round
+  gives, which keeps renderers to one branch.
+- **The picker guards the rng, not the product.** Checking `pick` after
+  `Math.floor(roll * TOTAL_WORDS)` cannot distinguish a bad rng from a valid one,
+  and reporting it meant calling `rng()` a second time, which advances the
+  sequence. The check is now on `roll` being in `[0, 1)`.
+- **`drawWord` reports a count/offset disagreement.** If `CATEGORIES` claims more
+  words than the module holds, the old code would have returned `undefined` and
+  thrown a confusing error one layer up.
+- **`src/main.js` imports the data layer dynamically.** The plan assumed
+  `src/data/index.js` exists. It does not until the library is authored, and a
+  static import would have made the whole page fail to load — and made every
+  `test/hygiene.test.mjs` import check fail — for the rest of Phase 02.
+- **`src/data/index.js` is committed as an empty stub** (`TOTAL_WORDS = 0`,
+  no categories). Without it the page logs a 404 network error on every load, and
+  "no console errors" is a Phase 12 success criterion. The stub carries a
+  different header from generated files so it is not mistaken for one, and the
+  first successful `npm run data` overwrites it.
+- **`window.__hangmanInfo`** exposes `MAX_STRIKES` and `STRIKE_PARTS` to the
+  console alongside the game, because until Phase 04 draws anything the console is
+  the only way to see the strike order.
