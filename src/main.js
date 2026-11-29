@@ -17,6 +17,8 @@ import {
   resetAll as resetKeys,
   attachPhysicalKeyboard,
 } from './render/keyboard.js';
+import { getMode, toggleMode, subscribe as onModeChange } from './state/mode.js';
+import { paintHint } from './render/hint.js';
 
 document.body.dataset.phase = 'loading';
 
@@ -79,6 +81,11 @@ function wireRenderers() {
     paintKey(event.letter, event.outcome);
     setKeysDisabled(event.current.status !== 'playing');
   }, 'keyboard');
+
+  // The hint reads the mode alongside the model, so it is the one renderer that
+  // needs both streams. main.js is where the two meet.
+  subscribe((event) => paintHint(getMode(), event.current), 'hint');
+  onModeChange((mode) => paintHint(mode, game ? game.current() : null));
 }
 
 function setPhase(status) {
@@ -105,10 +112,32 @@ export function submitGuess(letter) {
 
 playAgain.addEventListener('click', startRound);
 
+// A round's hint state is fixed when the word is drawn, so switching modes
+// mid-round would silently reveal or hide the category partway through. Starting
+// a new word is the honest option, and the button's title says so.
+const modeToggle = document.getElementById('mode-toggle');
+
+function syncModeButton(mode) {
+  const hard = mode === 'hard';
+  modeToggle.setAttribute('aria-pressed', String(hard));
+  modeToggle.setAttribute(
+    'aria-label',
+    hard ? 'Hard mode, on. Starts a new word.' : 'Hard mode, off. Starts a new word.'
+  );
+}
+
+modeToggle.addEventListener('click', () => {
+  const changed = toggleMode();
+  syncModeButton(getMode());
+  if (changed && game) startRound();
+});
+
 // Built whether or not there are words, so the control is inspectable on a
 // checkout where the library is still being authored.
 buildKeyboard(submitGuess);
 attachPhysicalKeyboard(submitGuess);
+syncModeButton(getMode());
+paintHint(getMode(), null);
 
 // The console stays the interface until the keyboard lands in Phase 06.
 // __hangman is the game itself, so __hangman.guess('e') repaints the board the
