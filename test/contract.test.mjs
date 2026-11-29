@@ -140,6 +140,29 @@ test('the hint element carries the id the renderer writes', () => {
   assert.match(html, /<p id="category-hint"/);
 });
 
+test('the sound toggle exists, is labelled and its glyph is decorative', () => {
+  const button = html.match(/<button id="sound-toggle"[\s\S]*?<\/button>/)?.[0];
+  assert.ok(button, 'no #sound-toggle button');
+  assert.match(button, /aria-pressed="true"/);
+  assert.match(button, /aria-label="Sound, on\./);
+  assert.match(button, /<svg[^>]*aria-hidden="true"/);
+  assert.match(button, /<svg[^>]*focusable="false"/);
+});
+
+test('a decorative svg inside a control is hidden from assistive technology', () => {
+  // A path inside a labelled button would otherwise be announced as a nameless
+  // graphic. This does NOT apply to the gallows, which is a real image with a
+  // role="img" and a title.
+  const buttons = [...html.matchAll(/<button\b[\s\S]*?<\/button>/g)].map((m) => m[0]);
+  const bad = buttons
+    .filter((b) => /<svg\b/.test(b) && !/<svg[^>]*aria-hidden="true"/.test(b))
+    .map((b) => b.match(/id="([^"]+)"/)?.[1] ?? b.slice(0, 40));
+  assert.deepEqual(bad, [], `buttons with an unlabelled svg: ${bad.join(', ')}`);
+});
+
+// The gallows svg is deliberately NOT covered by the rule above: it is a real
+// image with role="img" and a title, asserted in gallows.test.mjs.
+
 test('every token used is declared', () => {
   const declared = new Set(
     [...css.matchAll(/(--[a-z0-9-]+)\s*:/g)].map((m) => m[1])

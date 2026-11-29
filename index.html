@@ -23,7 +23,18 @@
            shown. The title warns that switching costs the current word. -->
       <button id="mode-toggle" class="btn btn--toggle" type="button"
               aria-pressed="false" title="Starts a new word">Hard mode</button>
-      <!-- Phase 09 adds the mute toggle. -->
+      <!-- aria-pressed reflects the stored preference, not whether sound is
+           currently audible: before the first gesture the preference is on while
+           nothing can be heard. -->
+      <button id="sound-toggle" class="btn btn--icon" type="button"
+              aria-pressed="true" aria-label="Sound, on. Mute the game cues."
+              title="Sound on">
+        <svg class="icon" viewBox="0 0 20 20" aria-hidden="true" focusable="false">
+          <path class="speaker" d="M3 8h3l4-3v10l-4-3H3z" />
+          <path class="wave" d="M12.5 7.2a4 4 0 0 1 0 5.6M15 5a7 7 0 0 1 0 10" />
+          <path class="cross" d="M13 8l5 5M18 8l-5 5" />
+        </svg>
+      </button>
     </div>
     <div id="pips" class="pips" aria-hidden="true">
       <!-- Filled by Phase 10: six strike pips. -->

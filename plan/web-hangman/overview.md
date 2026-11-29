@@ -150,7 +150,7 @@ Deliberately excluded, so they cannot creep in:
 | 7 | Deployment target? | GitHub Pages from `main`, published by a workflow. |
 | 8 | Persistence? | `localStorage`: wins/losses, streak, mode preference, last few words. |
 | 9 | Device target? | Desktop-first; must stay usable and unclipped at narrow widths. |
-| 10 | Sound? | Light WebAudio-synthesised cues with a mute toggle; nothing before first gesture. |
+| 10 | Sound? | Light WebAudio-synthesised cues with a mute toggle; nothing before first gesture. **On by default** (settled in Phase 09 — the gesture gate, not the flag, is what keeps the first load quiet). |
 | 11 | Physical keyboard? | Both, fully mirrored — typing equals tapping, keys show used state, focusable. |
 | 12 | Visual direction? | Minimal editorial line-art: line-art gallows, whitespace, one accent colour. |
 | 13 | Answer format? | Single words, `a–z` only. No phrases, hyphens, apostrophes or Space key. |

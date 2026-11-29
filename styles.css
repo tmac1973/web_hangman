@@ -463,6 +463,55 @@ body[data-mode="hard"] .hint[data-state="hidden"] {
   border-color: var(--accent);
 }
 
+/* The mute control is a button, not a filled toggle: "on" is the default state,
+   so a filled button would advertise it as a selection. The glyph carries the
+   state instead, and both parts of it are strokes so forced-colors keeps them. */
+.btn--icon {
+  display: grid;
+  place-items: center;
+  padding: var(--s-2);
+}
+
+.btn--icon .icon {
+  width: var(--s-6);
+  height: var(--s-6);
+  fill: none;
+  stroke: var(--ink);
+  stroke-width: var(--focus-w);
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.btn--icon .speaker {
+  fill: var(--ink);
+  stroke: none;
+}
+
+/* Only one of the two marks is ever drawn, so the state is not colour-only. */
+.btn--icon .cross {
+  display: none;
+}
+
+.btn--icon[aria-pressed="false"] .wave {
+  display: none;
+}
+
+.btn--icon[aria-pressed="false"] .cross {
+  display: inline;
+}
+
+.btn--icon[aria-pressed="false"] {
+  color: var(--ink-soft);
+}
+
+.btn--icon[aria-pressed="false"] .icon {
+  stroke: var(--ink-soft);
+}
+
+.btn--icon[aria-pressed="false"] .speaker {
+  fill: var(--ink-soft);
+}
+
 /* Windows High Contrast / forced-colors. The OS owns every colour here, so the
    custom palette is dropped and the states that were carried by colour have to be
    carried by the system colours and by marks that survive: a border for a hit, the
