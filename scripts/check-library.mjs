@@ -35,6 +35,26 @@ const violations = all.filter((p) => !missing.includes(p) && !wrongCount.include
 
 const { unknown, malformed } = checkWordlist(words);
 
+// Two spellings of one animal are not two words. vet.mjs compares strings, so
+// mollusc/mollusk and wolffish/wolfish pass it while giving a player two answers
+// for one gloss. Normalise away the variants that differ only in orthography.
+const allWords = Object.values(words).flat().map((e) => e.w);
+const canon = (w) =>
+  w
+    .replace(/our$/, 'r')
+    .replace(/re$/, 'er')
+    .replace(/ise$/, 'ize')
+    .replace(/ae/g, 'e')
+    .replace(/oe/g, 'e')
+    .replace(/(ck|ph)/g, 'c');
+const byCanon = new Map();
+for (const w of allWords) {
+  const k = canon(w);
+  if (!byCanon.has(k)) byCanon.set(k, []);
+  byCanon.get(k).push(w);
+}
+const twins = [...byCanon.values()].filter((v) => v.length > 1);
+
 const counts = categories.map((c) => {
   const n = words[c.slug]?.length ?? 0;
   const mark = n === c.target ? 'ok' : n === 0 ? '--' : `${n}/${c.target}`;
@@ -48,5 +68,10 @@ if (wrongCount.length) console.log(`WRONG COUNT: ${wrongCount.join('; ')}`);
 console.log(`vet violations: ${violations.length ? violations.join('; ') : 'NONE'}`);
 console.log(`wordlist unknown: ${unknown.length ? unknown.join(', ') : 'NONE'}`);
 if (malformed.length) console.log(`malformed: ${malformed.join(', ')}`);
+if (twins.length) {
+  console.log(`SPELLING TWINS (one thing, two answers): ${twins.map((v) => v.join('/')).join('  ')}`);
+}
 
-process.exit(violations.length || unknown.length || malformed.length || wrongCount.length ? 1 : 0);
+process.exit(
+  violations.length || unknown.length || malformed.length || wrongCount.length || twins.length ? 1 : 0
+);
