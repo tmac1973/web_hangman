@@ -40,6 +40,18 @@ the long pole; it starts early and runs in parallel with the phases around it.
   | 19 | Feelings & character | `feelings` | 190 |
   | 20 | School & learning | `school` | 210 |
 
+- **Words are a–z only, and a name normally written with a hyphen or a space is
+  excluded rather than closed up.** Decided while authoring, after `^[a-z]+$` was
+  found to be steering content. A quota-filling author will invent `antshrike` or
+  `owlnightjar` rather than fail the count, so the rule as written rewards
+  fabrication. The chosen answer is to ban such names outright: no hyphen support in
+  `WORD_RE`, no closed-up house spellings. Four entries were deleted for it
+  (`antshrike`, `shrikethrush`, `brushturkey`, `malleefowl`) and one I had added
+  myself (`teakettle`, normally two words). The cost is real vocabulary in birds,
+  plants, tools and food, and it makes those quotas harder to fill honestly — so
+  when a category resists, the answer is a rarer genuine single-word name, never a
+  rejoinder. `vet.mjs` cannot detect a fabricated closed compound, so this rule
+  lives in the author's judgement and in review, not in the validator.
 - **The seed is one named, licensed file.** `data/seed/en_50k.txt`, the
   50,000 most frequent English words from `hermitdave/FrequencyWords` (derived
   from the Google Books n-gram corpus), **CC-BY-SA-4.0**. Of the top 5,000 ranks,
