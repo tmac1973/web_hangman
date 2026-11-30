@@ -212,11 +212,12 @@ strict about form (`^[a-z]+$`, 3–12 characters, globally unique, category pres
 exact count) and the wordlist check exists because a form-only validator can be satisfied
 by inventing a compound — see the header comment in `scripts/wordlist.mjs`.
 
-**Licence:** the library was seeded from `en_50k.txt` in
+**Licence:** the game code is **MIT** (`LICENSE`). The word library is separate
+work and is **CC-BY-SA-4.0**, seeded from `en_50k.txt` in
 [hermitdave/FrequencyWords](https://github.com/hermitdave/FrequencyWords), derived from
-the Google Books n-gram corpus, **CC-BY-SA-4.0** — see `data/seed/ATTRIBUTION.md`. The
-categories and glosses are original. Note that no `LICENSE` file for the code has been
-added yet.
+the Google Books n-gram corpus — see `data/seed/ATTRIBUTION.md`. The categories and
+glosses are original. The two licences are spelled out at the foot of `LICENSE`; the
+ShareAlike obligation attaches to the library, not to the code that reads it.
 
 ## Known gaps and next steps
 
@@ -236,12 +237,13 @@ has the full history of this run.
    96px and inherited).
 3. **Decide the `:has()` baseline.** Either document the no-`:has()` degradation or add a
    small JS writer later.
-4. **Finish Phase 12**: add `.github/workflows/pages.yml` with an allow-listed artifact
-   (`index.html`, `favicon.svg`, `styles.css`, `src/**`, `LICENSE`), add `LICENSE`
-   (MIT), `CONTRIBUTING.md`, `CHANGELOG.md`, the missing `twitter:card` meta, then walk
-   the manual checklist on Chrome, Firefox and Safari and record it in
-   `docs/verification.md` with screenshots at the five canonical viewports.
-5. **Re-sign `cea2fbf`** (`git rebase --exec 'git commit --amend --no-edit -S' HEAD~1`)
-   if this branch requires signed commits.
+4. **Finish Phase 12**: `pages.yml`, `LICENSE` and the `twitter:card` meta are in.
+   Still to do: `CONTRIBUTING.md`, `CHANGELOG.md`, then walk the manual checklist on
+   Chrome, Firefox and Safari and record it in `docs/verification.md` with screenshots
+   at the five canonical viewports.
+5. **Confirm the Pages deploy.** After the first push to `main` with `pages.yml` in
+   place, check the environment is `github-pages`, that the live URL serves the game
+   with no 404s, and that the artifact listing in the build log shows no `data/`,
+   `scripts/`, `test/`, `docs/` or `plan/` paths.
 6. Close issue #24 and check whether follow-ups were planned — Phases 01–12 are merged
    history through `#23`, so this was an appended, issue-scoped phase.
