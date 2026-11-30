@@ -196,7 +196,9 @@ awaits a human ear.
   gone after migration.
 - **Reset stats arms rather than firing on the first click** — the button does
   not zero the counters until confirmed.
-- **The five recent chips do not hold five distinct words.** See finding 1.
+- **The five recent chips hold five distinct words** — a repeat moves to the
+  front rather than taking a second slot. Found broken during this walk and
+  fixed in the same commit; see finding 1.
 
 ## Death figure (issue #24)
 
@@ -222,10 +224,10 @@ here rather than in a phase section.
 
 ## Findings
 
-### 1. The recent-words list can show the same word twice — needs fixing
+### 1. The recent-words list can show the same word twice — **fixed**
 
 At 3840×2160 the footer read `✗ toothache  ✗ praline  ✗ praline  ✗ trolley  ✗
-trolley`: **three distinct words in five slots**. `src/state/store.js:123`
+trolley`: **three distinct words in five slots**. `src/state/store.js`
 appends unconditionally:
 
 ```js
@@ -233,9 +235,13 @@ recent: [entry, ...doc.recent].slice(0, RECENT_MAX),
 ```
 
 The plan says "the ten most recent words" (Phase 10 also calls the list
-"vocabulary review"), and a list that repeats itself is neither. Fix: drop an
-existing entry with the same `word` before unshift-ing. Small, contained, and
-`test/stats.test.mjs` can assert it. **Closes in: a follow-up to Phase 10.**
+"vocabulary review"), and a list that repeats itself is neither. The fix is to
+drop any existing entry with the same `word` before unshift-ing.
+
+**Fixed** in the commit that records this walk. A repeated word now moves to the
+front instead of taking a second slot, keeping its newest outcome and category
+while `games` still counts every round. Two tests in `test/stats.test.mjs` cover
+it: the dedup itself, and that five distinct words still fill all five slots.
 
 ### 2. At 360×740 the keyboard is 105px below the fold
 

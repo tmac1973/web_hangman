@@ -213,7 +213,7 @@ run these after `npm run data`.
       after each one, then reload and check them again.
 - [ ] A win raises the streak; a loss resets it to zero; the next win starts at one.
       `best` only ever goes up.
-- [ ] The five chips are the last five words, newest on the left, each marked ✓ or ✗.
+- [x] The five chips are the last five words, newest on the left, each marked ✓ or ✗.
 - [ ] Hover a chip and Tab to one: the popover shows `word · category` and the gloss.
       Escape dismisses it.
 - [ ] **At 360px, open the popover on the rightmost chip** — it must stay fully on

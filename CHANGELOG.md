@@ -4,6 +4,15 @@ Notable changes to this project. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and this project
 adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [Unreleased]
+
+### Fixed
+
+- The recent-words list could show the same word twice in its five slots. A
+  repeated word now moves to the front, keeping its newest outcome and category,
+  and `played` still counts every round. Found while walking the manual
+  checklist; see finding 1 in `docs/verification.md`.
+
 ## [1.0.0] — 2026-11-30
 
 The first release. A complete game of hangman in a single page, with no build
@@ -54,8 +63,9 @@ byte-for-byte what the browser runs.
   `docs/verification.md`. Firefox and Safari are untested.
 - All ten sound checks and all screen-reader checks are **unverified** —
   headless Chromium has no audio device and no AT attached.
-- The recent-words list can show the same word twice, because `store.js` appends
-  without de-duplicating. Finding 1 in `docs/verification.md`.
+- The recent-words list could show the same word twice, because the store appended
+  without de-duplicating. Finding 1 in `docs/verification.md` — fixed in
+  `[Unreleased]` above.
 - At 360×740 the keyboard sits 105px below the fold; at 3840×2160 the layout
   stretches rather than centring. Findings 2 and 3.
 - The 4,000 glosses have never had a human read.
@@ -64,5 +74,6 @@ byte-for-byte what the browser runs.
 
 Initial skeleton: the page, the design tokens, the CI that refuses a dependency.
 
+[Unreleased]: https://github.com/tmac1973/web_hangman/compare/v1.0.0...HEAD
 [1.0.0]: https://github.com/tmac1973/web_hangman/releases/tag/v1.0.0
 [0.0.0]: https://github.com/tmac1973/web_hangman/commit/b936476

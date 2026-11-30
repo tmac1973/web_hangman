@@ -120,7 +120,12 @@ export function recordRound(event) {
     losses: doc.losses + (won ? 0 : 1),
     streak,
     bestStreak: Math.max(doc.bestStreak, streak),
-    recent: [entry, ...doc.recent].slice(0, RECENT_MAX),
+    // A word seen twice moves to the front rather than taking a second slot.
+    // Without this the five slots can hold three distinct words — found while
+    // walking the checklist, where the strip read toothache, praline, praline,
+    // trolley, trolley. The list doubles as vocabulary review, so repeating
+    // oneself is not just untidy, it is the feature failing.
+    recent: [entry, ...doc.recent.filter((e) => e.word !== entry.word)].slice(0, RECENT_MAX),
   });
 }
 

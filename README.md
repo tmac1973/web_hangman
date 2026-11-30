@@ -244,8 +244,9 @@ has the full history of this run.
 4. **Read the glosses.** All 4,000 of them. `docs/verification.md` calls this the
    largest gap in the record: a validator can prove a word is well-formed, never
    that its gloss is true.
-5. **Fix the recent-words duplication** — finding 1. `store.js:123` appends without
-   de-duplicating, so the five slots can show three words.
+5. ~~Fix the recent-words duplication~~ — found by the verification walk and fixed
+   in the same commit: a repeated word now moves to the front instead of taking a
+   second slot.
 6. **Walk the checklist in Firefox and Safari.** One engine has been tested, and
    `:has()`, `aspect-ratio` and `conic-gradient` all have real engine histories.
 7. **Listen to it, and try a screen reader.** All ten sound checks are unverified,
