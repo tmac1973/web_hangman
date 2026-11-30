@@ -43,6 +43,34 @@
   </div>
 </header>
 
+<!-- Decorative tension cue for issue #24: Death leans further into the board as
+     the strikes climb. Position comes entirely from CSS keyed on
+     #gallows[data-strikes], so nothing here is written by JS. He is aria-hidden
+     because the live region already says how many guesses are left; a second
+     announcement of the same fact would only compete with it. No pathLength and
+     no dash animation — he only slides, he is never drawn in. -->
+<svg id="death" class="death" viewBox="0 0 120 160" aria-hidden="true" focusable="false"
+     xmlns="http://www.w3.org/2000/svg">
+  <g class="death__figure">
+    <!-- Robe: one closed silhouette, hem to shoulders. -->
+    <path d="M14 154c6-32 14-56 26-76h32c12 20 20 44 26 76z" />
+    <!-- Cowl over the head, meeting the shoulders the robe ends at. -->
+    <path d="M44 78c-4-26 2-46 12-46s16 20 12 46" />
+    <!-- Skull inside the hood, dome and jaw in one stroke. -->
+    <path d="M50 56a6 6 0 0 1 12 0c0 4-2 6-3 8h-6c-1-2-3-4-3-8z" />
+    <!-- The two filled sockets, the same mark the hanging figure has. -->
+    <circle cx="53" cy="54" r="2" />
+    <circle cx="59" cy="54" r="2" />
+    <!-- The fold of the robe where the spine would show. -->
+    <path d="M56 80v66" />
+    <!-- The arm that holds the snath, and the snath itself. -->
+    <path d="M82 98c12 0 20 4 28 10" />
+    <path d="M116 32l-10 122" />
+    <!-- The blade leads, so it is the first thing to appear as he slides out. -->
+    <path d="M116 32c-14 0-25 6-30 17c11-7 20-9 30-7z" />
+  </g>
+</svg>
+
 <main class="stage">
   <section id="gallows-panel" class="panel panel--gallows" aria-labelledby="gallows-label">
     <h2 id="gallows-label" class="label">Gallows</h2>

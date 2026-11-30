@@ -12,7 +12,7 @@ a token.
 |---|---|---|
 | `--t-fast` | `120ms` | key press, key state, colour |
 | `--t-med` | `240ms` | letter drop, pip fill, reveal line, settle |
-| `--t-slow` | `420ms` | gallows part draw-in, lose drop |
+| `--t-slow` | `420ms` | gallows part draw-in, lose drop, Death's slide |
 | `--stagger` | `80ms` | second shape of one element |
 | `--hold-win` | `240ms` | delay before the win settle |
 | `--hold-lose` | `320ms` | delay before the lose flourish |
@@ -21,6 +21,7 @@ a token.
 | `--sway-period` | `2s` | idle sway loop |
 | `--sway-angle` | `1.2deg` | idle sway travel |
 | `--figure-origin` | `176px 50px` | pivot, the end of the rope |
+| `--death-off` | `100%` base | Death's horizontal offset: wholly off-screen at strike 0, `0%` at the sixth, one step per `data-strikes` value |
 
 Holds are delays, not durations, and are excluded from the 420ms ceiling. The idle
 sway is the only loop and the only thing longer than 420ms; it is ambient, not
@@ -44,9 +45,13 @@ Total ≈ 300ms. The three overlap: nothing waits on anything.
 |---|---|---|
 | Key press echo | `transform` | `--t-fast`, JS |
 | Part draws in | `stroke-dashoffset` | `--t-slow` `--ease-out-soft` |
+| Death leans in | `transform` translateX | `--t-slow` `--ease-out-soft` |
 | Pip empties | `background` | `--t-med`, delayed `--stagger` |
 
-The pip waits so the eye goes to the gallows first.
+The pip waits so the eye goes to the gallows first. Death runs on the same beat as
+the part: one figure drawing, another arriving, both from `data-strikes` alone. He
+is a slide, not a loop — see the idle sway below, which stays the only repeated
+motion in the app.
 
 ### Win
 

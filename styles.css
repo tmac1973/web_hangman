@@ -126,6 +126,18 @@ svg {
   --stroke-w: 3px;
   --gallows-w: 240px;
   --gallows-h: 300px;
+  /* Death is drawn in a 120×160 viewBox and pinned to the top-right corner.
+     --death-off is his strike-0 position — wholly off-screen — and is overridden
+     once per data-strikes value in the death section. --death-top drops him below
+     the masthead band, measured 101px unwrapped and 87px where it wraps: fixed
+     positioning takes no part in the flow, so clearing the header controls and
+     the pips has to be a number here rather than something layout could do. Both
+     live in :root so the geometry is defined before a guess exists and no length
+     sits outside this block. */
+  --death-w: 120px;
+  --death-h: 160px;
+  --death-top: 104px;
+  --death-off: 100%;
 
   /* Type scale. */
   --fs-display: clamp(28px, 3.2vw, 44px);
@@ -392,6 +404,82 @@ body {
   }
 }
 
+/* ------------------------------------------------------------------ death */
+
+/* Issue #24: Death stands in the free space at the top right and leans further
+   into the board as the strikes climb. Only his position changes and only
+   through --death-off, which one rule per data-strikes value sets; like the
+   gallows switches, the art follows the model with nothing in JS writing it. At
+   strike 0 he is wholly off-screen (--death-off: 100%, in :root), at the sixth
+   he is fully in the corner. */
+/* Size on the id — one rule, one pair of lengths — so the class rule below
+   carries only placement, paint and motion. Neither length is animated: the slide
+   is a transform and nothing else, per docs/motion.md. */
+#death {
+  width: var(--death-w);
+  height: var(--death-h);
+}
+
+.death {
+  position: fixed;
+  top: var(--death-top);
+  right: 0;
+  /* Behind the in-flow page, so his strokes surface only in the empty space of
+     the UI rather than crossing the header controls or a key. It works because
+     the page background is propagated to the canvas: a negative stacking level
+     still paints above it, and everything with a --panel fill — buttons, keys,
+     the skeleton — paints above him. */
+  z-index: -1;
+  /* Nothing here takes a click near the corner away from a control, and a fixed
+     box adds nothing to the scrollable area, so his off-screen half costs no
+     scrollbar at the widths where the page scrolls. */
+  pointer-events: none;
+  fill: none;
+  stroke: var(--ink-soft);
+  stroke-width: var(--stroke-w);
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  transform: translateX(var(--death-off));
+  transition: transform var(--t-slow) var(--ease-out-soft);
+}
+
+.death__figure circle {
+  fill: var(--ink-soft);
+  stroke: none;
+}
+
+/* Six rules, one switch each — the same shape as the gallows ladder. A browser
+   without :has() keeps the strike-0 value, so he stays off-screen rather than
+   standing in the corner at every count. */
+body:has(#gallows[data-strikes="1"]) .death { --death-off: 80%; }
+body:has(#gallows[data-strikes="2"]) .death { --death-off: 60%; }
+body:has(#gallows[data-strikes="3"]) .death { --death-off: 44%; }
+body:has(#gallows[data-strikes="4"]) .death { --death-off: 30%; }
+body:has(#gallows[data-strikes="5"]) .death { --death-off: 15%; }
+body:has(#gallows[data-strikes="6"]) .death { --death-off: 0%; }
+
+@media (max-width: 899px) {
+  /* Where the page can scroll, he must not sit in the masthead band: these
+     widths wrap the header and give the board the full width, so the only slack
+     is the strip under it. Fixed positioning keeps him out of the flow — and out
+     of the scrollable area, which matters because translated half off-screen he
+     would otherwise add a horizontal scrollbar. */
+  :root {
+    --death-w: 96px;
+    --death-h: 128px;
+    --death-top: 96px;
+  }
+}
+
+@media (max-width: 699px) {
+  /* One column, so his box reaches the centred gallows sooner than it does
+     anywhere else. Smaller again keeps him clear of the hanging figure. */
+  :root {
+    --death-w: 84px;
+    --death-h: 112px;
+  }
+}
+
 /* ------------------------------------------------------------------ word */
 
 .tiles {
@@ -600,6 +688,16 @@ body[data-mode="hard"] .hint[data-state="hidden"] {
 
   .figure {
     stroke: CanvasText;
+  }
+
+  /* Death is decoration, but he still has to be legible rather than painted in a
+     colour the OS owns. Same treatment as the gallows figure. */
+  .death {
+    stroke: CanvasText;
+  }
+
+  .death__figure circle {
+    fill: CanvasText;
   }
 
   /* The sixth part loses its --danger meaning because colour is not ours to use;
