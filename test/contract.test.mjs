@@ -27,6 +27,7 @@ const CONTRACT_IDS = [
   'pips',
   'gallows-panel',
   'gallows',
+  'death',
   'word-panel',
   'category-hint',
   'word-tiles',

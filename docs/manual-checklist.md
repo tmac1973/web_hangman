@@ -11,7 +11,7 @@ The five canonical viewports used throughout: **360×740, 700×900, 900×800,
 
 Verified 2026-11-29 in Chromium (Playwright), light mode.
 
-- [x] All seventeen DOM-contract ids are present in the document.
+- [x] All eighteen DOM-contract ids are present in the document.
 - [x] No region overflows at any of the five canonical viewports.
 - [x] Nothing scrolls vertically at 1440×900.
 - [x] Nothing is clipped at 360×740.
@@ -255,3 +255,31 @@ move, so this section is deliberately human.
 - [ ] A gloss of eight or nine words wraps to balanced lines rather than one long ragged
       row.
 - [ ] The game is guessable within two seconds of load on a local server.
+
+## Death figure (issue #24)
+
+He is decoration and carries no information the game does not say elsewhere, so
+every check here is about where he is and what he costs — never about whether he
+can be understood.
+
+- [ ] At zero strikes he is wholly off-screen: nothing peeks in from the right edge
+      before the first miss.
+- [ ] Step `data-strikes` 0→6 in devtools: one further inch of slide per step, none
+      twice, none backwards, and fully in the corner at six beside the finished
+      figure.
+- [ ] He slides on a miss at the same moment the part draws in, with no stutter and
+      nothing looping once he has stopped.
+- [ ] Nothing else on the page moves while he slides — no reflow, and no horizontal
+      scrollbar at any of the five canonical viewports, including the widths where
+      the page itself scrolls vertically.
+- [ ] At 360×740 and 700×900 he is scaled down and still painted behind the page
+      (`z-index: -1`), so no control or key ever looks crossed by a stroke; the
+      board must read as the foreground at every width.
+- [ ] With `prefers-reduced-motion: reduce` he snaps between positions instead of
+      sliding, and never appears at a position the strike count does not imply.
+- [ ] In dark mode his strokes stay visible against `--paper`; in forced-colours
+      they follow `CanvasText`, like the gallows figure.
+- [ ] A screen reader reports nothing about him (`aria-hidden="true"`), and Tab never
+      reaches him.
+- [ ] Clicks near the top-right corner still reach whatever control is there — he
+      takes no pointer input.
