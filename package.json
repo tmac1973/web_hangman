@@ -9,6 +9,7 @@
     "test": "node --test test/*.test.mjs",
     "lint": "node scripts/lint.mjs",
     "data": "node scripts/build-data.mjs",
-    "seed": "node scripts/seed-draft.mjs"
+    "seed": "node scripts/seed-draft.mjs",
+    "check-library": "node scripts/check-library.mjs"
   }
 }
