@@ -1,0 +1,91 @@
+name: Pages
+
+# Publishes the game to GitHub Pages on every push to main. There is no build
+# step: this project has no dependencies and nothing to compile, so the job
+# stages the handful of public files and uploads them. The gate is the same
+# `npm run data -- --check` the tests run, so Pages can only ever serve bytes
+# that the data validator has already accepted.
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  gate:
+    name: Data gate
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+
+      # --check validates data/words/ and fails if the committed src/data/ no
+      # longer matches it. It never writes, so a green gate means the modules
+      # about to be published are the ones the test suite validated.
+      - name: Validate the committed word data
+        run: npm run data -- --check
+
+  build:
+    name: Stage the site
+    needs: gate
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      # An allow-list, not an ignore-list: the repo also holds data/, scripts/,
+      # test/, docs/, plan/ and README.md, and a future file must not become
+      # public just because nobody added it to an exclusion. Anything the game
+      # needs at runtime is named here.
+      - name: Copy the public files
+        run: |
+          set -eu
+          mkdir _site
+          cp index.html styles.css favicon.svg LICENSE _site/
+          cp -r src _site/src
+          # The generated data modules are committed, so src/ carries them;
+          # nothing else may have landed inside it.
+          find _site -type f | sort
+
+      - name: Refuse a staged file that should stay private
+        run: |
+          set -eu
+          bad=$(find _site -type f | grep -E '_site/(data|scripts|test|docs|plan|\.haruspex-request)/' || true)
+          if [ -n "$bad" ]; then
+            echo "::error::These files would be published but should not be:"
+            echo "$bad"
+            exit 1
+          fi
+          for f in index.html styles.css favicon.svg LICENSE src/main.js; do
+            if [ ! -f "_site/$f" ]; then
+              echo "::error::_site/$f is missing from the artifact."
+              exit 1
+            fi
+          done
+          echo "Staged $(find _site -type f | wc -l) files."
+
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: _site
+
+  deploy:
+    name: Deploy to Pages
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v4
