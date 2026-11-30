@@ -75,7 +75,10 @@ test('no source file reaches outside the project or uses a bare specifier', () =
   const offenders = [];
   for (const file of sources) {
     const text = readFileSync(file, 'utf8');
-    for (const match of text.matchAll(/from\s*['"]([^'"]+)['"]/g)) {
+    // Require the import/export keyword before `from`. Matching `from` on its own
+    // reads prose as an import: a gloss ending "...to leave from" sits right next
+    // to the next entry's opening quote, and the two quotes looked like a specifier.
+    for (const match of text.matchAll(/\b(?:import|export)\b[^'"]*\bfrom\s*['"]([^'"]+)['"]/g)) {
       const spec = match[1];
       if (spec.startsWith('.')) continue;
       if (spec.startsWith('node:')) continue;
