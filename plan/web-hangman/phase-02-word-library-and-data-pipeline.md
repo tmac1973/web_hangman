@@ -52,6 +52,17 @@ the long pole; it starts early and runs in parallel with the phases around it.
   when a category resists, the answer is a rarer genuine single-word name, never a
   rejoinder. `vet.mjs` cannot detect a fabricated closed compound, so this rule
   lives in the author's judgement and in review, not in the validator.
+- **A word belongs to the category that is its primary sense, not the one that
+  reaches it first.** `vet.mjs` forbids a word appearing twice, which is correct,
+  but it cannot say which category should win, and while categories are authored in
+  parallel the winner is decided by whoever writes the file first. Observed:
+  `pharmacy` landed in **body** ("the shop where you buy medicine"), `island` in
+  **kitchen** (a work surface), `crescent` in **nature** (a moon phase) while
+  **places** also wanted it, and `cape`, `dock`, `spring`, `square`, `court`,
+  `block`, `range` and `terminal` were all unavailable to `places` because an
+  earlier category had claimed a different sense. The fix is not to relax the rule —
+  one answer per word is what makes the hint honest — but to check the sense before
+  claiming a word, and to let `places`-style broad categories go first.
 - **The seed is one named, licensed file.** `data/seed/en_50k.txt`, the
   50,000 most frequent English words from `hermitdave/FrequencyWords` (derived
   from the Google Books n-gram corpus), **CC-BY-SA-4.0**. Of the top 5,000 ranks,
