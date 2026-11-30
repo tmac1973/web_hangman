@@ -24,6 +24,16 @@ Two honesty notes about this method, because they bound what it can prove:
 Where a check could be measured, the number is given. Where it could not, the
 row says so.
 
+**A caching trap specific to testing the deployed site.** GitHub Pages serves
+every asset with `cache-control: max-age=600`. A module already imported by
+`main.js` in that browser tab is therefore a cached instance for up to ten
+minutes, so a re-test shortly after a deploy can exercise the *previous* code
+and report a fix as broken. That happened here: the recent-words dedup appeared
+not to work until `fetch(..., {cache: 'reload'})` confirmed the published file
+contained it, and a fresh `import('./src/state/store.js?probe=…')` showed the
+correct behaviour. When re-verifying a fix on the live site, either wait out the
+max-age or import the module with a cache-busting query — and say which you did.
+
 ---
 
 ## Layout (Phase 01)
