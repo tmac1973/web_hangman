@@ -41,12 +41,15 @@ const { unknown, malformed } = checkWordlist(words);
 const allWords = Object.values(words).flat().map((e) => e.w);
 const canon = (w) =>
   w
-    .replace(/our$/, 'r')
+    .toLowerCase()
+    .replace(/our$/, 'or')
     .replace(/re$/, 'er')
     .replace(/ise$/, 'ize')
+    .replace(/ff/g, 'f')
+    .replace(/ph/g, 'f')
+    .replace(/sc$/, 'sk')
     .replace(/ae/g, 'e')
-    .replace(/oe/g, 'e')
-    .replace(/(ck|ph)/g, 'c');
+    .replace(/oe/g, 'e');
 const byCanon = new Map();
 for (const w of allWords) {
   const k = canon(w);
