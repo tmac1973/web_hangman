@@ -1,0 +1,128 @@
+# Library words absent from data/seed/wordlist.txt.gz.
+#
+# scripts/vet.mjs proves a word is well-formed; this file is the record of every
+# word it could not prove is real. Each entry was judged by a person, which is why
+# the reason is required: an allowlist without reasons becomes a place to hide the
+# next fabricated compound. A word that is genuinely two words in English belongs
+# in the library with a different name, not here.
+#
+# Format: word, then # and a short reason.
+
+# animal and plant names absent from the corpus list
+dunnart # animal and plant names absent from the corpus list
+kowari # animal and plant names absent from the corpus list
+megabat # animal and plant names absent from the corpus list
+microbat # animal and plant names absent from the corpus list
+quoll # animal and plant names absent from the corpus list
+ragdoll # animal and plant names absent from the corpus list
+shiba # animal and plant names absent from the corpus list
+sphynx # animal and plant names absent from the corpus list
+
+# bird names that are standardly written as one word
+asity # bird names that are standardly written as one word
+baza # bird names that are standardly written as one word
+cisticola # bird names that are standardly written as one word
+honeyeater # bird names that are standardly written as one word
+indigobird # bird names that are standardly written as one word
+kalij # bird names that are standardly written as one word
+katrapa # bird names that are standardly written as one word
+logrunner # bird names that are standardly written as one word
+mesite # bird names that are standardly written as one word
+sittella # bird names that are standardly written as one word
+snowcock # bird names that are standardly written as one word
+takhe # bird names that are standardly written as one word
+vanga # bird names that are standardly written as one word
+widowbird # bird names that are standardly written as one word
+
+# loanwords for dishes, cheeses and drinks
+affogato # loanwords for dishes, cheeses and drinks
+arancini # loanwords for dishes, cheeses and drinks
+arepa # loanwords for dishes, cheeses and drinks
+asiago # loanwords for dishes, cheeses and drinks
+babaganoush # loanwords for dishes, cheeses and drinks
+bigos # loanwords for dishes, cheeses and drinks
+biryani # loanwords for dishes, cheeses and drinks
+bruschetta # loanwords for dishes, cheeses and drinks
+bucatini # loanwords for dishes, cheeses and drinks
+capellini # loanwords for dishes, cheeses and drinks
+caprese # loanwords for dishes, cheeses and drinks
+ciabatta # loanwords for dishes, cheeses and drinks
+cocido # loanwords for dishes, cheeses and drinks
+cotija # loanwords for dishes, cheeses and drinks
+crostini # loanwords for dishes, cheeses and drinks
+elote # loanwords for dishes, cheeses and drinks
+fabada # loanwords for dishes, cheeses and drinks
+farfalle # loanwords for dishes, cheeses and drinks
+feijoada # loanwords for dishes, cheeses and drinks
+focaccia # loanwords for dishes, cheeses and drinks
+ganache # loanwords for dishes, cheeses and drinks
+gremolata # loanwords for dishes, cheeses and drinks
+halloumi # loanwords for dishes, cheeses and drinks
+horchata # loanwords for dishes, cheeses and drinks
+jarlsberg # loanwords for dishes, cheeses and drinks
+kulfi # loanwords for dishes, cheeses and drinks
+latte # loanwords for dishes, cheeses and drinks
+macchiato # loanwords for dishes, cheeses and drinks
+manchego # loanwords for dishes, cheeses and drinks
+masala # loanwords for dishes, cheeses and drinks
+mascarpone # loanwords for dishes, cheeses and drinks
+morcilla # loanwords for dishes, cheeses and drinks
+naan # loanwords for dishes, cheeses and drinks
+orecchiette # loanwords for dishes, cheeses and drinks
+ossobuco # loanwords for dishes, cheeses and drinks
+pakora # loanwords for dishes, cheeses and drinks
+pancetta # loanwords for dishes, cheeses and drinks
+paneer # loanwords for dishes, cheeses and drinks
+panzanella # loanwords for dishes, cheeses and drinks
+pappardelle # loanwords for dishes, cheeses and drinks
+pelmeni # loanwords for dishes, cheeses and drinks
+penne # loanwords for dishes, cheeses and drinks
+pincho # loanwords for dishes, cheeses and drinks
+pizzoccheri # loanwords for dishes, cheeses and drinks
+polpette # loanwords for dishes, cheeses and drinks
+polpettone # loanwords for dishes, cheeses and drinks
+poutine # loanwords for dishes, cheeses and drinks
+quesadilla # loanwords for dishes, cheeses and drinks
+queso # loanwords for dishes, cheeses and drinks
+ramen # loanwords for dishes, cheeses and drinks
+rotini # loanwords for dishes, cheeses and drinks
+saag # loanwords for dishes, cheeses and drinks
+sachertorte # loanwords for dishes, cheeses and drinks
+saltimbocca # loanwords for dishes, cheeses and drinks
+soba # loanwords for dishes, cheeses and drinks
+sobrasada # loanwords for dishes, cheeses and drinks
+solyanka # loanwords for dishes, cheeses and drinks
+sriracha # loanwords for dishes, cheeses and drinks
+tiramisu # loanwords for dishes, cheeses and drinks
+tortelloni # loanwords for dishes, cheeses and drinks
+tzatziki # loanwords for dishes, cheeses and drinks
+udon # loanwords for dishes, cheeses and drinks
+zeppole # loanwords for dishes, cheeses and drinks
+
+# kitchen words the corpus list lacks
+backsplash # kitchen words the corpus list lacks
+cooktop # kitchen words the corpus list lacks
+tagine # kitchen words the corpus list lacks
+terracotta # kitchen words the corpus list lacks
+worktop # kitchen words the corpus list lacks
+zester # kitchen words the corpus list lacks
+
+# produce and fung names, mostly trade names
+adzuki # produce and fung names, mostly trade names
+broccolini # produce and fung names, mostly trade names
+enoki # produce and fung names, mostly trade names
+frisee # produce and fung names, mostly trade names
+goji # produce and fung names, mostly trade names
+kiwano # produce and fung names, mostly trade names
+maitake # produce and fung names, mostly trade names
+mesclun # produce and fung names, mostly trade names
+mizuna # produce and fung names, mostly trade names
+poblano # produce and fung names, mostly trade names
+radicchio # produce and fung names, mostly trade names
+rapini # produce and fung names, mostly trade names
+shiitake # produce and fung names, mostly trade names
+shiso # produce and fung names, mostly trade names
+sunchoke # produce and fung names, mostly trade names
+tamarillo # produce and fung names, mostly trade names
+tatsoi # produce and fung names, mostly trade names
+yuzu # produce and fung names, mostly trade names

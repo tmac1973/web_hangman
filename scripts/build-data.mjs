@@ -10,6 +10,7 @@ import { readFileSync, writeFileSync, readdirSync, mkdirSync, existsSync } from 
 import { fileURLToPath } from 'node:url';
 import { dirname, join, relative, resolve } from 'node:path';
 import { vet } from './vet.mjs';
+import { checkWordlist } from './wordlist.mjs';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 const check = process.argv.includes('--check');
@@ -39,6 +40,22 @@ if (existsSync(wordsDir)) {
 }
 
 const problems = vet(wordsByCategory, categories);
+
+// vet.mjs proves a word is well-formed; the wordlist check asks whether it is a
+// real English word. See scripts/wordlist.mjs for why that distinction needed a
+// second pass and an allowlist of human decisions.
+const { unknown, malformed } = checkWordlist(wordsByCategory);
+// checkWordlist skips malformed words when building `unknown`, so both lists
+// have to be reported or a non-a-z word would pass here unnoticed.
+for (const w of malformed) problems.push(`wordlist: ${w} is not a-z`);
+for (const w of unknown) {
+  problems.push(
+    `wordlist: ${w} is in neither data/seed/wordlist.txt.gz nor ` +
+      'data/words/allowlist.txt. Either it is not an English word, or it is a ' +
+      'loanword that belongs in the allowlist with a reason.'
+  );
+}
+
 if (problems.length) {
   console.error(`the word library has ${problems.length} problem(s):`);
   for (const problem of problems) console.error(`  - ${problem}`);
@@ -148,5 +165,7 @@ if (check) {
   mkdirSync(catDir, { recursive: true });
   for (const [path, content] of files) writeFileSync(path, content);
   const counts = categories.map((c) => `  ${c.slug.padEnd(12)} ${c.target}`).join('\n');
-  console.log(`wrote src/data/: ${total} words across ${categories.length} categories\n${counts}`);
+  console.log(
+    `wrote ${relative(root, outDir) || outDir}/: ${total} words across ${categories.length} categories\n${counts}`
+  );
 }
