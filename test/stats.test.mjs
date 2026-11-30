@@ -9,7 +9,7 @@ globalThis.localStorage = {
   removeItem: (k) => store.delete(k),
 };
 
-const { write, resetStats, recordRound } = await import('../src/state/store.js');
+const { write, read, resetStats, recordRound } = await import('../src/state/store.js');
 const { paintStats, paintPips, winRate, attachReset } =
   await import('../src/render/stats.js');
 
@@ -54,6 +54,33 @@ test('five recent words become chips, newest first', () => {
   for (const w of ['a', 'b', 'c', 'd', 'e', 'f']) recordRound({ current: { word: w, gloss: `g${w}`, name: 'Animals', status: 'won' } });
   paintStats();
   assert.deepEqual(chips().map((c) => c.textContent), ['f', 'e', 'd', 'c', 'b']);
+});
+
+test('a repeated word moves to the front instead of taking a second slot', () => {
+  write({ games: 0, wins: 0, losses: 0, streak: 0, bestStreak: 0, recent: [] });
+  for (const w of ['otter', 'trolley', 'praline']) {
+    recordRound({ current: { word: w, gloss: `g${w}`, name: 'Animals', status: 'lost' } });
+  }
+  // Play trolley again: it must not appear twice.
+  recordRound({ current: { word: 'trolley', gloss: 'g trolley', name: 'Places', status: 'won' } });
+  const doc = read();
+  assert.deepEqual(
+    doc.recent.map((e) => e.word),
+    ['trolley', 'praline', 'otter'],
+    'the list holds distinct words, newest first',
+  );
+  assert.equal(doc.recent[0].outcome, 'won', 'the newest result wins the slot');
+  assert.equal(doc.recent[0].category, 'Places', 'and the newest category');
+  // Counters still count every round, repeats included.
+  assert.equal(doc.games, 4);
+});
+
+test('five distinct words still fill all five slots', () => {
+  write({ games: 0, wins: 0, losses: 0, streak: 0, bestStreak: 0, recent: [] });
+  for (const w of ['a', 'b', 'c', 'd', 'e', 'f']) {
+    recordRound({ current: { word: w, gloss: `g${w}`, name: 'Animals', status: 'won' } });
+  }
+  assert.deepEqual(read().recent.map((e) => e.word), ['f', 'e', 'd', 'c', 'b']);
 });
 
 test('a chip names its word, category and outcome', () => {
