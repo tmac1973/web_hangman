@@ -49,10 +49,16 @@ byte-for-byte what the browser runs.
 
 ### Known issues
 
-- The manual checklist in `docs/manual-checklist.md` has been walked in
-  Chromium only. Firefox and Safari results are not yet recorded; see
-  `docs/verification.md`.
-- Audio and screen-reader checks require a human and have not been signed off.
+- The manual checklist has been walked in **Chromium 158 only**, against the
+  deployed site: 36 of 112 items, recorded with measurements in
+  `docs/verification.md`. Firefox and Safari are untested.
+- All ten sound checks and all screen-reader checks are **unverified** —
+  headless Chromium has no audio device and no AT attached.
+- The recent-words list can show the same word twice, because `store.js` appends
+  without de-duplicating. Finding 1 in `docs/verification.md`.
+- At 360×740 the keyboard sits 105px below the fold; at 3840×2160 the layout
+  stretches rather than centring. Findings 2 and 3.
+- The 4,000 glosses have never had a human read.
 
 ## [0.0.0] — 2026-11-28
 

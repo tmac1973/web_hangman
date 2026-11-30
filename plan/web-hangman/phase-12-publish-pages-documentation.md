@@ -83,18 +83,46 @@ manual checklist has been walked end to end with its results recorded.
 ## Verification / done when
 
 - A push to `main` turns both workflows green and the live URL serves the game
-  with no 404s in the network tab and no console errors.
+  with no 404s in the network tab and no console errors. **Met.** Pages deployed
+  on the first push after `pages.yml` merged; every runtime asset returns 200 and
+  `data/`, `scripts/`, `test/`, `docs/` and `plan/` all return 404.
 - The live site works from the Pages prefix URL: modules load, words draw, and
-  words from all 20 categories are reachable.
+  words from all 20 categories are reachable. **Met.**
 - `npm test` and `npm run data -- --check` pass in CI on a clean checkout with no
-  cache, and neither rewrites a tracked file.
+  cache, and neither rewrites a tracked file. **Met** — 258 tests, 0 skipped.
 - The published artifact contains no `data/`, `scripts/`, `test/`, `docs/` or
-  `plan/` paths — verified by listing the artifact in CI.
+  `plan/` paths — verified by listing the artifact in CI. **Met**, and the
+  workflow also greps the staged tree so the allow-list is checked not trusted.
 - The README lets a stranger run the project locally in under two minutes.
+  **Met** — one command, `npm run serve`.
 - `docs/verification.md` records every checklist item on three browsers with a
   date, and every remaining failure sits under `## Known issues` with a reason.
+  **Partly met — the deviation.** Chromium 158 is recorded with measurements and
+  screenshots; Firefox and Safari were not available, so they are recorded as
+  untested rather than passed. 36 of 112 items are ticked.
 - Each overview success criterion is marked met, or its gap is written down with
-  the phase that would close it.
+  the phase that would close it. **Met** — table in `docs/verification.md`, with
+  the design-quality criterion failing at 3840×2160 only.
+- Each of the five canonical viewports has a committed screenshot reviewed against
+  the overview's design list. **Met**, plus one at 3840×2160.
+
+## Deviations and findings
+
+- **Task 3 needed no work** — every reference was already relative.
+- **Task 5 was already done** — `favicon.svg` and the meta block existed from
+  Phase 01; only `twitter:card` was missing.
+- **The walkthrough covers one engine, not three.** The plan assumed all three
+  were reachable. They were not, and the honest record says so.
+- **Five findings**, in `docs/verification.md`: the recent-words duplication
+  (a real bug, needs a fix), the keyboard 105px below the fold at 360×740, the
+  layout stretching at 3840×2160, Death's box overlapping a 12-letter word's
+  x-range at 900px with only a 17px vertical gap saving it, and Death sitting
+  flush against the viewport edge at strike 6.
+- **Three measurement traps hit on the way**, all worth remembering: reading a
+  `getBoundingClientRect()` during a transition returns the in-flight value, so
+  Death's position was stale until the slide settled; comparing only x-ranges
+  reported a collision that does not exist; and extrapolating a 12-letter word
+  from an 8-letter tile pitch ignored that tiles size themselves from `--n`.
 
 ## Not in this phase
 

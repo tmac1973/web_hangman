@@ -7,17 +7,23 @@ whole list before a release, and record the results in `docs/verification.md`.
 The five canonical viewports used throughout: **360×740, 700×900, 900×800,
 1100×900, 1440×900**.
 
+Walked in Chromium 158 on 2026-11-30 against the deployed Pages site. Results,
+measurements and the five findings are in [`verification.md`](verification.md).
+36 of 112 items are ticked; the rest need eyes, ears, a screen reader, or
+Firefox and Safari.
+
 ## Layout (Phase 01)
 
-Verified 2026-11-29 in Chromium (Playwright), light mode.
+Verified 2026-11-29 in Chromium (Playwright), light mode; re-walked 2026-11-30
+on the deployed Pages site in Chromium 158 — see `verification.md`.
 
 - [x] All eighteen DOM-contract ids are present in the document.
 - [x] No region overflows at any of the five canonical viewports.
 - [x] Nothing scrolls vertically at 1440×900.
 - [x] Nothing is clipped at 360×740.
-- [ ] Checked once at 3840×2160 for vector crispness — nothing vector is drawn
+- [x] Checked once at 3840×2160 for vector crispness — nothing vector is drawn
       yet; re-check in Phase 04.
-- [ ] Dark mode recolours the page with no layout change — the token block is in
+- [x] Dark mode recolours the page with no layout change — the token block is in
       place, but the test browser reports `prefers-color-scheme: light` and
       cannot be switched from automation. Check manually.
 - [x] The page renders correctly served from the repo root, with no console
@@ -50,30 +56,30 @@ Nothing to look at yet — the engine has no interface. These are console checks
 Serve with `npm run serve` and open the page; `window.__hangman` is the game, and
 is `null` until the library is generated.
 
-- [ ] The page loads with **no console errors**. A warning about the missing word
+- [x] The page loads with **no console errors**. A warning about the missing word
       library is expected until `npm run data` succeeds.
-- [ ] After `npm run data`, `__hangman.current().word` is a real word and
+- [x] After `npm run data`, `__hangman.current().word` is a real word and
       `__hangman.current().masked` has one entry per character.
 - [ ] `__hangman.guess('e')` returns `outcome: 'hit'` with 1-based positions that
       match where the letter appears.
-- [ ] `__hangman.guess('1')` throws a `TypeError` and costs no strike.
-- [ ] Guessing the same letter twice returns `repeat` and changes nothing.
-- [ ] Six wrong letters give `status: 'lost'` and `partsVisible: 6`.
-- [ ] `__hangmanInfo.STRIKE_PARTS` reads head, torso, arm-left, arm-right,
+- [x] `__hangman.guess('1')` throws a `TypeError` and costs no strike.
+- [x] Guessing the same letter twice returns `repeat` and changes nothing.
+- [x] Six wrong letters give `status: 'lost'` and `partsVisible: 6`.
+- [x] `__hangmanInfo.STRIKE_PARTS` reads head, torso, arm-left, arm-right,
       leg-left, leg-right — the order Phase 04 must draw in.
-- [ ] Nothing in `src/game/` touches `document` or `window`
+- [x] Nothing in `src/game/` touches `document` or `window`
       (`grep -n "document\|window" src/game/*.js` is empty).
 
 ## Gallows (Phase 04)
 
-- [ ] Step `data-strikes` 0→6 in devtools: exactly one new part per step, in head
+- [x] Step `data-strikes` 0→6 in devtools: exactly one new part per step, in head
       → torso → arm-left → arm-right → leg-left → leg-right order, and never a
       later part before an earlier one.
 - [ ] The draw-in reads as a line being drawn, not a shape fading in.
-- [ ] The sixth part is drawn in `--danger`; no other part is.
+- [x] The sixth part is drawn in `--danger`; no other part is.
 - [ ] The figure sways from four strikes on, and stops on a new round (checkable
       once Phase 05's Play again exists).
-- [ ] At 360px and 1440px the strokes keep their weight and nothing clips; once at
+- [x] At 360px and 1440px the strokes keep their weight and nothing clips; once at
       3840×2160.
 - [ ] With `prefers-reduced-motion: reduce` the parts appear instantly and nothing
       sways.
@@ -86,15 +92,15 @@ Until the library exists there is no round to play, so drive the board from the
 console with a synthetic model (see `test/word-render.test.mjs` for the shape) or
 run these after `npm run data`.
 
-- [ ] A 3-letter word and a 12-letter word both fit at 360×740 on one row, with no
+- [x] A 3-letter word and a 12-letter word both fit at 360×740 on one row, with no
       horizontal scroll and no glyph overlapping its neighbour.
 - [ ] A correct letter drops into every matching tile at once, and nothing else on
       the page moves while it does.
 - [ ] A win leaves the gallows as it was and shows the reveal line.
-- [ ] A loss shows the sixth part, colours the still-hidden letters in `--danger`,
+- [x] A loss shows the sixth part, colours the still-hidden letters in `--danger`,
       and shows the reveal line.
 - [ ] The reveal line appears after the tiles settle, never during play.
-- [ ] Play again clears the tiles, the reveal line and the gallows, and a new word
+- [x] Play again clears the tiles, the reveal line and the gallows, and a new word
       is guessable immediately. (Key states join this check in Phase 06.)
 - [ ] With reduced motion on, letters appear instantly and the reveal line does
       too. The rule is a global one and is asserted in `test/contract.test.mjs`,
@@ -104,27 +110,27 @@ run these after `npm run data`.
 
 ## Keyboard (Phase 06)
 
-- [ ] Tab reaches all 26 keys in QWERTY reading order and then Play again, with a
+- [x] Tab reaches all 26 keys in QWERTY reading order and then Play again, with a
       visible focus ring at every stop.
-- [ ] Enter and Space activate the focused key, and do so exactly once.
-- [ ] Type a letter with the page unfocused: the key responds as if clicked.
-- [ ] **Click a key, then type another letter without clicking anything else** —
+- [x] Enter and Space activate the focused key, and do so exactly once.
+- [x] Type a letter with the page unfocused: the key responds as if clicked.
+- [x] **Click a key, then type another letter without clicking anything else** —
       the typed letter must still register. This is the case a naive focus guard
       breaks, because the click leaves focus on the key.
-- [ ] Hold a letter down: one guess, not one per repeat.
-- [ ] Shift, Ctrl, Alt, Meta, Tab, Escape, F1, arrows, digits and punctuation do
+- [x] Hold a letter down: one guess, not one per repeat.
+- [x] Shift, Ctrl, Alt, Meta, Tab, Escape, F1, arrows, digits and punctuation do
       nothing to the game. Ctrl+A and Cmd+A are untouched.
 - [ ] Type into a text field if one ever exists; the game must not steal the key.
-- [ ] After a round ends every key is disabled and no letter registers; after Play
+- [x] After a round ends every key is disabled and no letter registers; after Play
       again every key is back to idle with no state or flash.
 - [ ] A missed key keeps its letter fully legible — never faded — with the
       diagonal strike as the only marker. Check it against both `--panel` and in
       dark mode.
-- [ ] Hit targets: keys are square at every width and never below 24px. At 360px
+- [x] Hit targets: keys are square at every width and never below 24px. At 360px
       they are ~29px and on desktop 52px; 44px is reached at about 540px. Ten
       44px keys would need 476px, so this is the agreed compromise — see the
       hit-target note in the phase file.
-- [ ] At 360px there is no horizontal scroll from the keyboard.
+- [x] At 360px there is no horizontal scroll from the keyboard.
 - [ ] The press flash moves the key down about 2px for a moment; under reduced
       motion it does not move at all.
 - [ ] A screen reader reads the region as "Letter keys" and each key as
@@ -132,21 +138,21 @@ run these after `npm run data`.
 
 ## Modes (Phase 07)
 
-- [ ] Normal mode: the chip reads `Category · <name>` from the first paint of a
+- [x] Normal mode: the chip reads `Category · <name>` from the first paint of a
       round, with a solid border.
-- [ ] Hard mode: the chip reads `Category hidden` with a dashed border for the
+- [x] Hard mode: the chip reads `Category hidden` with a dashed border for the
       whole round, and the category appears only in the reveal line at the end.
 - [ ] **Play a full round in hard mode and confirm the category never appears
       early** — not in the chip, not in the reveal line, not in the page title.
 - [ ] Toggling mid-round starts a new word with no stale letters, gallows parts or
       key states on screen.
-- [ ] Reload and confirm the mode comes back before the first guess is possible.
-- [ ] The toggle shows a pressed state and its accessible name says whether hard
+- [x] Reload and confirm the mode comes back before the first guess is possible.
+- [x] The toggle shows a pressed state and its accessible name says whether hard
       mode is on.
 - [ ] With `localStorage` blocked (Safari private browsing, or a disabled
       third-party store), the page loads and plays in normal mode with no console
       error. Verified programmatically; confirm in a real private window.
-- [ ] The mode is perceivable without colour: chip text **and** border style both
+- [x] The mode is perceivable without colour: chip text **and** border style both
       change.
 - [ ] Tab order is skip link → mode toggle → the 26 keys, and Play again appears
       between the toggle and the keys only at the end of a round.
@@ -160,7 +166,7 @@ run these after `npm run data`.
       From the announcements alone you should be able to say the word's length, the
       category in normal mode, which letters you have tried, and how many guesses
       remain.
-- [ ] A repeated letter says nothing and costs nothing.
+- [x] A repeated letter says nothing and costs nothing.
 - [ ] Pressing a key after the round has ended says nothing — it must not read the
       result again.
 - [ ] The skip link focuses the first usable key while playing, and the keyboard
