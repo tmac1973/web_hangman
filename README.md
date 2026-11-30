@@ -6,6 +6,8 @@ modes, an onscreen keyboard mirrored by the physical one, and WebAudio cues. The
 no build step and no dependency of any kind — the source in this repo is byte-for-byte
 what the browser runs.
 
+**Play it: <https://tmac1973.github.io/web_hangman/>**
+
 This branch also carries one extra piece of work beyond the twelve planned phases:
 **issue #24**, a decorative Death figure in the top-right corner who slides further
 into the board as the strikes climb. Details under [Status](#status).
@@ -28,15 +30,16 @@ checkout on 2026-11-30, not taken from the plan.
   throwaway headless-Chromium load of the served page reached `data-phase="playing"` with its
   word tiles painted and reported no page errors — one smoke check by me, not a recorded
   walkthrough. So: you can play a full game locally right now.
-- **Not built — the Phase 12 publishing and documentation tasks.** These are planned in
-  `plan/web-hangman/phase-12-publish-pages-documentation.md` and absent from the tree:
-  - no `.github/workflows/pages.yml` — only `ci.yml` exists, so nothing deploys to
-    GitHub Pages from this repository state;
-  - no `LICENSE`, no `CONTRIBUTING.md`, no `CHANGELOG.md`, no `docs/verification.md`,
-    and no `docs/screenshots/`;
-  - the meta block in `index.html` is short one tag (`twitter:card`).
-  Until those land there is no recorded end-to-end browser walkthrough anywhere in the
-  repo, and the code has no licence file even though MIT is the stated intent.
+- **Phase 12, mostly done.** Pages deploys from `main` on every push
+  (`.github/workflows/pages.yml`), the live URL is at the top of this file,
+  `LICENSE` covers the code (MIT) and the word library (CC-BY-SA-4.0)
+  separately, and `CONTRIBUTING.md` and `CHANGELOG.md` are in. Still open from
+  `plan/web-hangman/phase-12-publish-pages-documentation.md`: tasks 8–9, the
+  manual checklist walked on three browsers and recorded in
+  `docs/verification.md` with screenshots at the five canonical viewports.
+
+  Until that walk is recorded there is no end-to-end browser walkthrough anywhere in
+  the repo.
 - **Still open by nature:** `docs/manual-checklist.md` has 106 unticked items across its
   thirteen sections — everything that needs eyes, ears or a screen reader. Six are ticked,
   all in the Phase 01 layout section, recorded 2026-11-29 in Chromium (light mode); the
@@ -237,13 +240,13 @@ has the full history of this run.
    96px and inherited).
 3. **Decide the `:has()` baseline.** Either document the no-`:has()` degradation or add a
    small JS writer later.
-4. **Finish Phase 12**: `pages.yml`, `LICENSE` and the `twitter:card` meta are in.
-   Still to do: `CONTRIBUTING.md`, `CHANGELOG.md`, then walk the manual checklist on
+4. **Finish Phase 12**: `pages.yml`, `LICENSE`, `CONTRIBUTING.md`, `CHANGELOG.md` and
+   the `twitter:card` meta are in, and the site is live at
+   <https://tmac1973.github.io/web_hangman/>. Still to do: walk the manual checklist on
    Chrome, Firefox and Safari and record it in `docs/verification.md` with screenshots
    at the five canonical viewports.
-5. **Confirm the Pages deploy.** After the first push to `main` with `pages.yml` in
-   place, check the environment is `github-pages`, that the live URL serves the game
-   with no 404s, and that the artifact listing in the build log shows no `data/`,
-   `scripts/`, `test/`, `docs/` or `plan/` paths.
+5. ~~Confirm the Pages deploy.~~ Done — all three jobs green, the live URL serves the
+   game, every runtime asset returns 200, and `data/`, `scripts/`, `test/`, `docs/` and
+   `plan/` all return 404, so the allow-list held.
 6. Close issue #24 and check whether follow-ups were planned — Phases 01–12 are merged
    history through `#23`, so this was an appended, issue-scoped phase.
