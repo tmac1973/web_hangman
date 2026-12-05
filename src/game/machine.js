@@ -4,7 +4,7 @@
 import { MAX_STRIKES, STRIKE_PARTS } from './strikes.js';
 import { drawWord as defaultDrawWord } from './picker.js';
 
-const KEY_RE = /^[a-z]$/;
+const KEY_RE = /^[A-Za-z]$/;
 
 /**
  * 'a'..'z', or its uppercase form, in lowercase. Anything else is null.
@@ -13,8 +13,7 @@ const KEY_RE = /^[a-z]$/;
  */
 export function normalizeKey(raw) {
   if (typeof raw !== 'string' || raw.length !== 1) return null;
-  const lower = raw.toLowerCase();
-  return KEY_RE.test(lower) ? lower : null;
+  return KEY_RE.test(raw) ? raw.toLowerCase() : null;
 }
 
 /**

@@ -219,7 +219,7 @@ test('guessing before the first draw resolves is ignored, not an error', async (
 test('normalizeKey accepts either case and rejects everything else', () => {
   assert.equal(normalizeKey('a'), 'a');
   assert.equal(normalizeKey('Z'), 'z');
-  for (const bad of ['', 'ab', '1', ' ', '-', null, undefined, 7, {}, ['a']]) {
+  for (const bad of ['', 'ab', '1', ' ', '-', '\u212A', null, undefined, 7, {}, ['a']]) {
     assert.equal(normalizeKey(bad), null, `normalizeKey(${String(bad)}) should be null`);
   }
 });
