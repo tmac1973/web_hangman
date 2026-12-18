@@ -12,6 +12,19 @@ test('subscribe rejects a handler that is not a function', () => {
   assert.equal(handlerCount(), 0, 'no handler may be registered for a rejected value');
 });
 
+test('the TypeError names the handler when a name is given', () => {
+  assert.throws(() => subscribe(undefined, 'board'), { name: 'TypeError', message: /board/ });
+  assert.throws(() => subscribe(42, 'stats'), { name: 'TypeError', message: /stats/ });
+
+  // Without a caller-supplied name, the generated default must not leak.
+  assert.throws(
+    () => subscribe(null),
+    (error) => error instanceof TypeError && !/handler-\d+/.test(error.message)
+  );
+
+  assert.equal(handlerCount(), 0, 'no handler may be registered for a rejected value');
+});
+
 test('a handler receives every emitted event', () => {
   const seen = [];
   subscribe((event) => seen.push(event), 'probe');
