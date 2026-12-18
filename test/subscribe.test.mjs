@@ -5,6 +5,13 @@ import { subscribe, emit, clearHandlers, handlerCount } from '../src/subscribe.j
 
 test.beforeEach(() => clearHandlers());
 
+test('subscribe rejects a handler that is not a function', () => {
+  for (const value of [undefined, null, 42, 'nope', {}]) {
+    assert.throws(() => subscribe(value), { name: 'TypeError', message: /must be a function/ });
+  }
+  assert.equal(handlerCount(), 0, 'no handler may be registered for a rejected value');
+});
+
 test('a handler receives every emitted event', () => {
   const seen = [];
   subscribe((event) => seen.push(event), 'probe');

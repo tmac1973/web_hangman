@@ -13,6 +13,12 @@ let nextId = 1;
  * @returns {() => void} unsubscribe
  */
 export function subscribe(fn, name = `handler-${nextId}`) {
+  if (typeof fn !== 'function') {
+    // Fail at the call site, before an id is consumed or a handler is registered.
+    throw new TypeError(
+      `subscribe: handler must be a function, got ${typeof fn}: ${String(fn)}`
+    );
+  }
   const id = nextId++;
   handlers.set(id, { fn, name });
   return () => handlers.delete(id);
