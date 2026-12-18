@@ -144,7 +144,7 @@ up one at a time.
 ## Tests
 
 ```sh
-node --test test/*.test.mjs          # or: npm test
+npm test                             # node --test test/*.test.mjs
 ```
 
 19 suites, 258 tests, roughly a second, no browser or fixture server needed. Coverage,
